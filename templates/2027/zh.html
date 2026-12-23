@@ -140,6 +140,9 @@
       {{ m.person(o, href=url(ed.year ~ '/organizers/#' ~ o.id), zh=True) }}
 {% endfor %}
     </div>
+{% if "reviewers" in ed.page_slugs %}
+    <p class="more">程序委员会欢迎计算机视觉与编码领域的研究者报名审稿，详见<a href="{{ url(ed.year ~ '/reviewers/') }}" hreflang="en">审稿人招募（英文）</a>。</p>
+{% endif %}
   </div>
 </section>
 

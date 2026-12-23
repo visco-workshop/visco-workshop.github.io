@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block main %}
+{% set rv = ed.reviewing %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Call for reviewers</h1>
+    <p class="lead">VisCo {{ ed.year }} is forming its program committee from computer vision and from the coding community. Reviewing is double-blind and takes place on OpenReview.</p>
+{% if ed.links.reviewer_form %}
+    <p class="actions">
+      <a class="button primary" href="{{ ed.links.reviewer_form }}">Volunteer to review</a>
+    </p>
+{% endif %}
+  </div>
+</section>
+
+<section class="section" id="reviewing">
+  <div class="wrap narrow">
+    <h2>What reviewing involves</h2>
+    <ul>
+{% for w in rv.windows %}
+{% set track = ed.tracks | selectattr("id", "equalto", w.track) | first %}
+      <li>{{ track.name }}: {{ w.load }}, from {% if w.start.month == w.end.month %}{{ w.start.day }}{% else %}{{ day_month(w.start) }}{% endif %} to {{ date_short(w.end) }}.</li>
+{% endfor %}
+      <li>Papers are matched to reviewers from the publications in their OpenReview profiles, and each archival paper gets at least two reviews.</li>
+      <li>Members of the program committee are listed on this website if they agree.</li>
+    </ul>
+    <p>We welcome researchers who have published on the topics of the <a href="{{ url(ed.year ~ '/call-for-papers/') }}">call for papers</a>, in computer vision, machine learning or coding venues, from PhD students to senior researchers in academia and industry.</p>
+  </div>
+</section>
+
+<section class="section" id="profile">
+  <div class="wrap narrow">
+    <h2>Your OpenReview profile</h2>
+    <p>OpenReview matches papers to you and detects conflicts of interest from your profile. Before you volunteer, please check that it lists:</p>
+    <ul>
+      <li>your current affiliation, and your past institutions under Education &amp; Career History;</li>
+      <li>your advisors, students and close collaborators under Advisors, Relations &amp; Conflicts;</li>
+      <li>your publications, which you can <a href="https://docs.openreview.net/getting-started/creating-an-openreview-profile/importing-papers-from-dblp">import from DBLP</a>.</li>
+    </ul>
+    <p>Profiles created without an institutional email address are activated by hand by the OpenReview team, which can take time, so create yours early.</p>
+  </div>
+</section>
+
+<section class="section" id="volunteer">
+  <div class="wrap narrow">
+    <h2>How to volunteer</h2>
+{% if ed.links.reviewer_form %}
+    <p>Fill in the <a href="{{ ed.links.reviewer_form }}">reviewer form</a> by {{ date_long(rv.form_closes) }}. It asks for your OpenReview profile ID, the topics you can review and the number of papers you can take, and takes about three minutes. Invitations are sent through OpenReview as answers come in, and no later than {{ date_long(rv.invitations_by) }}.</p>
+{% if site.contact_email %}
+    <p>If the form does not open, send the same information to <a href="mailto:{{ site.contact_email }}?subject=VisCo%20{{ ed.year }}%20reviewer">{{ site.contact_email }}</a>.</p>
+{% endif %}
+{% else %}
+    <p>The reviewer form opens with the call for papers on {{ date_long('call') }}.</p>
+{% endif %}
+    <p>Members of the program committee can also suggest junior reviewers from their groups, who fill in the same form.</p>
+    <p class="note">The organizers read the answers, use them only to form the program committee of VisCo {{ ed.year }}, and delete them after the workshop, except the names of members who agree to be listed.</p>
+  </div>
+</section>
+{% endblock %}

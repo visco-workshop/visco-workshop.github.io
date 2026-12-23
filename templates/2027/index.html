@@ -77,6 +77,9 @@
       {{ m.person(o, role=True, href=url(ed.year ~ '/organizers/#' ~ o.id)) }}
 {% endfor %}
     </div>
+{% if "reviewers" in ed.page_slugs %}
+    <p class="more">The program committee is open to volunteers from both communities: see the <a href="{{ url(ed.year ~ '/reviewers/') }}">call for reviewers</a>.</p>
+{% endif %}
 {% if site.contact_email %}
     <p class="more">Contact: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>
 {% endif %}

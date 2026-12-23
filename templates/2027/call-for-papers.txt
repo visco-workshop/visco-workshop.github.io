@@ -67,6 +67,9 @@ ORGANIZERS
 
 
 Call for papers, rules and FAQ: {{ abs(ed.year ~ '/call-for-papers/') }}
+{% if "reviewers" in ed.page_slugs %}
+Call for reviewers: {{ abs(ed.year ~ '/reviewers/') }}
+{% endif %}
 {% if ed.links.openreview %}
 Submission: {{ ed.links.openreview }}
 {% endif %}

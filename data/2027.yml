@@ -63,6 +63,12 @@ pages:
     description: >-
       VisCo 2027 is organized by Enzo Tartaglione, Anthony Trioux, Giuseppe Valenzise
       and Gabriele Spadaro, with a program committee from computer vision and coding.
+  - slug: reviewers
+    template: reviewers.html
+    title: "Call for Reviewers, VisCo @ CVPR 2027"
+    description: >-
+      Join the program committee of VisCo, the CVPR 2027 workshop on visual coding:
+      double-blind reviewing on OpenReview in March and April 2027.
   - slug: faq
     template: faq.html
     nav: FAQ
@@ -253,8 +259,26 @@ presentation: >-
   CVPR Zoom room, and slides and recordings are posted on this website after the
   workshop, with the consent of the speakers.
 
+# Reviewing, shown on the reviewers page. Each window opens after the deadline
+# of its track and closes before its decisions; the build checks this. The
+# windows are listed as open items until final: true.
+reviewing:
+  final: false
+  form_closes: 2027-02-26
+  invitations_by: 2027-03-01
+  windows:
+    - track: archival
+      start: 2027-03-12
+      end: 2027-03-22
+      load: up to three papers of up to 8 pages
+    - track: nonarchival
+      start: 2027-04-19
+      end: 2027-04-28
+      load: a few extended abstracts of up to 4 pages, reviewed for fit with the topics
+
 links:
   openreview: ""                 # submission page, once the OpenReview venue is open
+  reviewer_form: ""              # the reviewer form, once it exists
   cvpr: https://cvpr.thecvf.com/Conferences/2027
   author_guidelines: https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines
   author_kit: https://github.com/cvpr-org/author-kit/releases/tag/CVPR2027-v1

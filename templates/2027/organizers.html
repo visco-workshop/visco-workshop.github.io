@@ -38,6 +38,9 @@
 {% else %}
     <p>The program committee brings together researchers from computer vision and from the coding community. Its members will be listed here once they have confirmed.</p>
 {% endif %}
+{% if "reviewers" in ed.page_slugs %}
+    <p>To join it, see the <a href="{{ url(ed.year ~ '/reviewers/') }}">call for reviewers</a>.</p>
+{% endif %}
   </div>
 </section>
 

@@ -9,7 +9,7 @@ GitHub Pages at every push.
 
 | To change | Edit |
 |---|---|
-| dates, tracks, topics, speakers, organizers, program committee, schedule, FAQ, news, accepted papers | `data/2027.yml` |
+| dates, tracks, topics, speakers, organizers, program committee, review windows, schedule, FAQ, news, accepted papers | `data/2027.yml` |
 | tools, anchors, metrics, test sets | `data/resources.yml` |
 | reading list | `data/reading_list.yml` |
 | address of the site, contact address, launch switch, accounts, search engine codes | `site.yml` |
@@ -75,9 +75,10 @@ Once the series domain is registered:
 ## Launch checklist
 
 - In `data/2027.yml`: the OpenReview link (`links.openreview`), the final
-  archival deadline (`final: true`), and `zh_reviewed: true` once the Chinese
-  page has been proofread. Then, in `site.yml`, `contact_email` and
-  `launched: true`.
+  archival deadline (`final: true`), the review windows (`reviewing`, then
+  `final: true`), the reviewer form (`links.reviewer_form`), and
+  `zh_reviewed: true` once the Chinese page has been proofread. Then, in
+  `site.yml`, `contact_email` and `launched: true`.
 - Google Search Console and Bing Webmaster Tools: add the site (verification
   codes go in `site.yml`) and submit `sitemap.xml` to both. Set an
   `indexnow_key` (any 32 hexadecimal characters, for instance the output of

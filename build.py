@@ -209,6 +209,10 @@ def prepare_edition(ed):
             item.setdefault(key, "")
         item.setdefault("kind", "session")
     ed["panel"].setdefault("guests", [])
+    ed["links"].setdefault("reviewer_form", "")
+    ed.setdefault("reviewing", {})
+    ed["reviewing"].setdefault("final", True)
+    ed["reviewing"].setdefault("windows", [])
     ed["panel"].setdefault("questions_form", "")
     for key in ("news", "papers", "program_committee", "sponsors", "supporters"):
         ed[key] = ed.get(key) or []
@@ -280,6 +284,11 @@ def open_items(site, editions):
                 items.append((False, f"{year}: draft biography for {person['name']}"))
             if person["talk_status"] != "confirmed":
                 items.append((False, f"{year}: talk title of {person['name']} not confirmed"))
+        if "reviewers" in ed["page_slugs"]:
+            if not ed["links"]["reviewer_form"]:
+                items.append((False, f"{year}: no reviewer form yet (links.reviewer_form)"))
+            if not ed["reviewing"]["final"]:
+                items.append((True, f"{year}: review windows not final (reviewing.final)"))
         if not ed["panel"]["guests"]:
             items.append((False, f"{year}: vision-side panelist not announced"))
         if not ed["program_committee"]:
@@ -300,6 +309,22 @@ def open_items(site, editions):
     if not site.get("indexnow_key"):
         items.append((False, "no IndexNow key set (site.yml, indexnow_key)"))
     return items
+
+
+def reviewing_problems(editions):
+    """Each review window must open after its deadline and close before its decisions."""
+    problems = []
+    for year, ed in editions.items():
+        dates = ed["date_by_id"]
+        for w in ed["reviewing"]["windows"]:
+            deadline = dates.get(w["track"], {}).get("date")
+            decisions = dates.get(f"{w['track']}_decisions", {}).get("date")
+            if not deadline or not decisions:
+                problems.append(f"{year}: review window for an unknown track: {w['track']}")
+            elif not deadline < w["start"] <= w["end"] < decisions:
+                problems.append(f"{year}: review window {w['start']} to {w['end']} for {w['track']} "
+                                f"must fall between {deadline} and {decisions}")
+    return problems
 
 
 def place(ed):
@@ -838,6 +863,7 @@ def main():
 
     build(site, editions, pages, resources, reading)
     errors, warnings = check(site, pages, external=args.external)
+    errors += reviewing_problems(editions)
     items = open_items(site, editions)
     if site.get("launched"):
         errors += [f"open item: {text}" for blocking, text in items if blocking]
