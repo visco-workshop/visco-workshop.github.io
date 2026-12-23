@@ -1,0 +1,4 @@
+_site/
+_card/
+__pycache__/
+.venv/

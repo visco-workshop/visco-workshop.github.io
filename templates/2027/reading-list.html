@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <p class="eyebrow">VisCo resources</p>
+    <h1>Visual coding at CVPR 2024 to 2026</h1>
+    <p class="lead">The {{ reading.total }} papers of the CVPR main track whose main contribution is coding visual data (images, video, 3D scenes, features) under a rate constraint, as counted for the VisCo proposal.</p>
+  </div>
+</section>
+
+<div class="wrap narrow">
+  <section class="section" id="method">
+    <h2>How the list was made</h2>
+    <p>We screened the titles of every paper in the CVF open-access lists of CVPR 2024, 2025 and 2026, and read the abstract when the title was ambiguous. Compressive sensing, model compression, visual token reduction for efficiency, restoration of compressed content, and compact 3D representations without a codec are not included, so the counts are a lower bound.{% if site.contact_email %} If a paper is missing, write to <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.{% endif %}</p>
+    <div class="table-wrap">
+    <table class="counts">
+      <thead><tr><th scope="col">Year</th><th scope="col">Papers on visual coding</th><th scope="col">Papers in the main track</th></tr></thead>
+      <tbody>
+{% for year, n in reading.counts | dictsort %}
+        <tr><td>{{ year }}</td><td>{{ n }}</td><td>{{ "{:,}".format(reading.accepted[year]) }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p>By topic:
+{% for group in reading.groups %}
+      <a href="#{{ slugify(group.name) }}">{{ group.name | lowerfirst }}</a> ({{ group.papers | length }}){% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}
+{% endfor %}.</p>
+  </section>
+
+{% for group in reading.groups %}
+  <section class="section" id="{{ slugify(group.name) }}">
+    <h2>{{ group.name }} <span class="count">{{ group.papers | length }} papers</span></h2>
+    <ol class="papers">
+{% for p in group.papers %}
+      <li><a href="{{ p.url }}">{{ p.title }}</a><span class="authors">{{ p.authors | join(", ") }}</span><span class="venue">CVPR {{ p.year }}</span></li>
+{% endfor %}
+    </ol>
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

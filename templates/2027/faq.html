@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Questions from authors</h1>
+    <p class="lead">The tracks, the CVPR rules that apply to them, and the practical side of presenting at VisCo {{ ed.year }}. The <a href="{{ url(ed.year ~ '/call-for-papers/') }}">call for papers</a> has the full details.</p>
+  </div>
+</section>
+
+<div class="wrap narrow faq">
+{% for item in ed.faq %}
+  <section class="faq-item" id="{{ item.id }}">
+    <h2>{{ item.q }}</h2>
+    <p>{{ inline(item.a) }}</p>
+  </section>
+{% endfor %}
+{% if site.contact_email %}
+  <p class="faq-more">For any other question, write to <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
+{% endif %}
+</div>
+{% endblock %}

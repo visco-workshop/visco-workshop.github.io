@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Organizers</h1>
+    <p class="lead">VisCo is organized by researchers who work on visual coding from the computer vision side and from the signal processing side.</p>
+  </div>
+</section>
+
+<section class="section" id="committee">
+  <div class="wrap narrow">
+    <h2>Organizing committee</h2>
+    <div class="people wide">
+{% for o in ed.organizers %}
+      {{ m.person(o, role=True, bio=True, anchor=True) }}
+{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="program-committee">
+  <div class="wrap narrow">
+    <h2>Program committee</h2>
+{% if ed.program_committee %}
+{% for group, label in [("coding", "Coding and multimedia"), ("vision", "Computer vision")] %}
+{% set members = ed.program_committee | selectattr("group", "equalto", group) | sort(attribute="name") | list %}
+{% if members %}
+    <h3>{{ label }}</h3>
+    <ul class="pc-list">
+{% for p in members %}
+      <li>{% if p.get("url") %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}, {{ p.affiliation }}</li>
+{% endfor %}
+    </ul>
+{% endif %}
+{% endfor %}
+{% else %}
+    <p>The program committee brings together researchers from computer vision and from the coding community. Its members will be listed here once they have confirmed.</p>
+{% endif %}
+  </div>
+</section>
+
+{% if ed.supporters_shown %}
+<section class="section" id="supporters">
+  <div class="wrap narrow">
+    <h2>With the support of</h2>
+    <ul>
+{% for s in ed.supporters_shown %}
+      <li><a href="{{ s.url }}">{{ s.name }}</a></li>
+{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if ed.sponsors %}
+<section class="section" id="sponsors">
+  <div class="wrap narrow">
+    <h2>Sponsors</h2>
+    <ul class="sponsors">
+{% for s in ed.sponsors %}
+      <li><a href="{{ s.url }}">{% if s.get("logo") %}<img src="{{ url('img/sponsors/' ~ s.logo) }}" alt="{{ s.name }}" height="48" loading="lazy">{% else %}{{ s.name }}{% endif %}</a></li>
+{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="contact">
+  <div class="wrap narrow">
+    <h2>Contact</h2>
+{% if site.contact_email %}
+    <p>Write to the organizers at <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
+{% else %}
+    <p>A contact address for the organizers will be given here.</p>
+{% endif %}
+  </div>
+</section>
+{% endblock %}

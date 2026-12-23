@@ -1,0 +1,75 @@
+VisCo {{ ed.year }}: {{ ed.title }}
+Call for papers
+Half-day workshop at {{ ed.conference.name }}, {{ ed.conference.city }}, {{ ed.when }}
+{{ abs(ed.year ~ '/') }}
+
+{{ ed.abstract | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
+
+
+TOPICS
+{% for pillar in ed.pillars %}
+
+{{ pillar.name }}
+{% for topic in pillar.topics %}
+{{ topic | bullet }}
+{% endfor %}
+{% endfor %}
+
+Across the three topics
+{% for item in ed.cross_cutting %}
+{{ item | bullet }}
+{% endfor %}
+
+
+TRACKS
+{% for track in ed.tracks %}
+
+{{ (track.name ~ ": " ~ (track.summary | lowerfirst)) | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
+{% for point in track.points %}
+{{ point | plain | bullet }}
+{% endfor %}
+{{ ("Deadline: " ~ date_long(track.deadline) ~ ", " ~ ed.date_by_id[track.deadline].time) | bullet }}
+{% endfor %}
+
+
+IMPORTANT DATES
+
+{% for item in ed.dates %}
+{{ ((date_long(item.date) if item.date else ed.when) ~ ": " ~ item.label ~ ((" (" ~ item.time ~ ")") if item.time else "")) | bullet }}
+{% endfor %}
+AoE means anywhere on Earth (UTC-12).
+
+
+REPORTING COMPRESSION RESULTS
+
+{{ ed.reporting.intro }}
+{% for item in ed.reporting["items"] %}
+{{ item | bullet }}
+{% endfor %}
+{% for paragraph in ed.reporting.more %}
+
+{{ paragraph | plain | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
+{% endfor %}
+
+
+KEYNOTE SPEAKERS
+
+{% for s in ed.speakers %}
+{{ (s.name ~ " (" ~ s.affiliation ~ ")" ~ ("" if s.confirmed else ", to be confirmed")) | bullet }}
+{% endfor %}
+
+
+ORGANIZERS
+
+{% for o in ed.organizers %}
+{{ (o.name ~ " (" ~ o.affiliation ~ ")") | bullet }}
+{% endfor %}
+
+
+Call for papers, rules and FAQ: {{ abs(ed.year ~ '/call-for-papers/') }}
+{% if ed.links.openreview %}
+Submission: {{ ed.links.openreview }}
+{% endif %}
+{% if site.contact_email %}
+Contact: {{ site.contact_email }}
+{% endif %}

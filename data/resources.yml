@@ -1,0 +1,92 @@
+# Tools and data for reporting compression results the way the call asks.
+# Each entry: name, url, text. Check new links with `python build.py --external`.
+
+intro: >-
+  Tools and data that help report compression results the way the VisCo call
+  asks: rates from real bitstreams, stated anchors, standard test sets. The list
+  grows with the workshop, and suggestions are welcome.
+
+groups:
+  - id: libraries
+    name: Libraries and entropy coders
+    items:
+      - name: CompressAI
+        url: https://github.com/InterDigitalInc/CompressAI
+        text: PyTorch library and evaluation platform for learned image and video codecs, with pretrained models and an entropy coder that writes bitstreams.
+      - name: CompressAI-Vision
+        url: https://github.com/InterDigitalInc/CompressAI-Vision
+        text: Pipelines for coding for machines, covering the MPEG Video Coding for Machines and Feature Coding for Machines test conditions.
+      - name: torchac
+        url: https://github.com/fab-jul/torchac
+        text: Arithmetic coding for PyTorch, for turning learned probability models into bitstreams.
+      - name: constriction
+        url: https://github.com/bamler-lab/constriction
+        text: Entropy coders (asymmetric numeral systems, range coding) for Python and Rust.
+
+  - id: anchors
+    name: Anchors
+    items:
+      - name: VTM
+        url: https://vcgit.hhi.fraunhofer.de/jvet/VVCSoftware_VTM
+        text: Reference software of H.266/VVC, the usual anchor for image and video coding.
+      - name: HM
+        url: https://vcgit.hhi.fraunhofer.de/jvet/HM
+        text: Reference software of H.265/HEVC.
+      - name: VVenC
+        url: https://github.com/fraunhoferhhi/vvenc
+        text: Fast open-source VVC encoder from Fraunhofer HHI, for anchors at practical encoding speed.
+      - name: JPEG AI reference software
+        url: https://gitlab.com/wg1/jpeg-ai/jpeg-ai-reference-software
+        text: Reference implementation of the JPEG AI learned image coding standard.
+
+  - id: evaluation
+    name: Rate-distortion evaluation
+    items:
+      - name: bjontegaard
+        url: https://github.com/FAU-LMS/bjontegaard
+        text: Python package for Bjøntegaard delta rate and quality, with several interpolation methods. State the method and the quality range you used.
+
+  - id: metrics
+    name: Quality metrics
+    items:
+      - name: LPIPS
+        url: https://github.com/richzhang/PerceptualSimilarity
+        text: Learned perceptual image patch similarity.
+      - name: DISTS
+        url: https://github.com/dingkeyan93/DISTS
+        text: Deep image structure and texture similarity.
+      - name: VMAF
+        url: https://github.com/Netflix/vmaf
+        text: Video quality metric from Netflix, common in video coding.
+      - name: IQA-PyTorch (pyiqa)
+        url: https://github.com/chaofengc/IQA-PyTorch
+        text: Toolbox with many full-reference and no-reference image quality metrics.
+      - name: pytorch-fid
+        url: https://github.com/mseitzer/pytorch-fid
+        text: Fréchet inception distance, often reported for generative decoders next to a fidelity metric.
+
+  - id: three-d
+    name: 3D
+    items:
+      - name: 3D Gaussian Splatting Compression Survey
+        url: https://w-m.github.io/3dgs-compression-survey/
+        text: Results of compressed 3D Gaussian splatting methods on common scenes, gathered in one table.
+
+  - id: test-sets
+    name: Test sets
+    items:
+      - name: Kodak
+        url: http://r0k.us/graphics/kodak/
+        text: 24 photographs, the most common image test set.
+      - name: CLIC
+        url: https://www.compression.cc/
+        text: Challenge on Learned Image Compression, with its image and video test sets.
+      - name: UVG
+        url: https://ultravideo.fi/dataset.html
+        text: High-resolution test sequences for video coding.
+      - name: Mip-NeRF 360
+        url: https://jonbarron.info/mipnerf360/
+        text: Unbounded real scenes, the usual benchmark for 3D Gaussian splatting compression.
+      - name: Tanks and Temples
+        url: https://www.tanksandtemples.org/
+        text: Large real scenes for 3D reconstruction and novel view synthesis.

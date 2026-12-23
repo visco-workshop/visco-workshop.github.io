@@ -1,0 +1,717 @@
+# Visual coding papers of the CVPR main track, 2024 to 2026: the list counted for the
+# VisCo proposal. Titles, authors and links come from CVF open access. To add a paper,
+# copy an entry and keep the group order.
+source: CVF open access, CVPR 2024, 2025 and 2026 main track
+accepted:                 # all papers accepted in the main track, from the same lists
+  2024: 2716
+  2025: 2871
+  2026: 4042
+groups:
+- name: Coding of 3D and neural representations
+  papers:
+  - year: 2026
+    title: 'AnyPcc: Compressing Any Point Cloud with a Single Universal Model'
+    authors:
+    - Kangli Wang
+    - Qianxi Yi
+    - Yuqi Ye
+    - Shihao Li
+    - Wei Gao
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Wang_AnyPcc_Compressing_Any_Point_Cloud_with_a_Single_Universal_Model_CVPR_2026_paper.html
+  - year: 2026
+    title: 'ELiC: Efficient LiDAR Geometry Compression via Cross-Bit-depth Feature Propagation and Bag-of-Encoders'
+    authors:
+    - Junsik Kim
+    - Gun Bang
+    - Soowoong Kim
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Kim_ELiC_Efficient_LiDAR_Geometry_Compression_via_Cross-Bit-depth_Feature_Propagation_and_CVPR_2026_paper.html
+  - year: 2026
+    title: 'GauMVC: Generative Decoupled Gaussian Representation for Human-centric Multi-view Video Compression'
+    authors:
+    - Ruoke Yan
+    - Mingjia Yang
+    - Xinfeng Zhang
+    - Haocheng Tang
+    - Qian Yin
+    - Zhipin Deng
+    - Kai Zhang
+    - Li Zhang
+    - Siwei Ma
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Yan_GauMVC_Generative_Decoupled_Gaussian_Representation_for_Human-centric_Multi-view_Video_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: 'Layered 4D-Rotor Gaussian Splatting: A Compressed Representation for Long Dynamic Scenes'
+    authors:
+    - Hanjie Xu
+    - Yuanxing Duan
+    - Qiyu Dai
+    - Ge Li
+    - Baoquan Chen
+    - He Wang
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Xu_Layered_4D-Rotor_Gaussian_Splatting_A_Compressed_Representation_for_Long_Dynamic_CVPR_2026_paper.html
+  - year: 2026
+    title: 'Neural Dynamic GI: Random-Access Neural Compression for Temporal Lightmaps in Dynamic Lighting
+      Environments'
+    authors:
+    - Jianhui Wu
+    - Jian Zhou
+    - Zhi Zhou
+    - Zhangjin Huang
+    - Chao Li
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Wu_Neural_Dynamic_GI_Random-Access_Neural_Compression_for_Temporal_Lightmaps_in_CVPR_2026_paper.html
+  - year: 2025
+    title: '4DGC: Rate-Aware 4D Gaussian Compression for Efficient Streamable Free-Viewpoint Video'
+    authors:
+    - Qiang Hu
+    - Zihan Zheng
+    - Houqiang Zhong
+    - Sihua Fu
+    - Li Song
+    - Xiaoyun Zhang
+    - Guangtao Zhai
+    - Yanfeng Wang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Hu_4DGC_Rate-Aware_4D_Gaussian_Compression_for_Efficient_Streamable_Free-Viewpoint_Video_CVPR_2025_paper.html
+  - year: 2025
+    title: Efficient Decoupled Feature 3D Gaussian Splatting via Hierarchical Compression
+    authors:
+    - Zhenqi Dai
+    - Ting Liu
+    - Yanning Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Dai_Efficient_Decoupled_Feature_3D_Gaussian_Splatting_via_Hierarchical_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: Generalized Gaussian Entropy Model for Point Cloud Attribute Compression with Dynamic Likelihood
+      Intervals
+    authors:
+    - Changhao Peng
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Peng_Generalized_Gaussian_Entropy_Model_for_Point_Cloud_Attribute_Compression_with_CVPR_2025_paper.html
+  - year: 2025
+    title: 'RENO: Real-Time Neural Compression for 3D LiDAR Point Clouds'
+    authors:
+    - Kang You
+    - Tong Chen
+    - Dandan Ding
+    - M. Salman Asif
+    - Zhan Ma
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/You_RENO_Real-Time_Neural_Compression_for_3D_LiDAR_Point_Clouds_CVPR_2025_paper.html
+  - year: 2025
+    title: 'SINR: Sparsity Driven Compressed Implicit Neural Representations'
+    authors:
+    - Dhananjaya Jayasundara
+    - Sudarshan Rajagopalan
+    - Yasiru Ranasinghe
+    - Trac D. Tran
+    - Vishal M. Patel
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Jayasundara_SINR_Sparsity_Driven_Compressed_Implicit_Neural_Representations_CVPR_2025_paper.html
+  - year: 2025
+    title: 'TopNet: Transformer-Efficient Occupancy Prediction Network for Octree-Structured Point Cloud
+      Geometry Compression'
+    authors:
+    - Xinjie Wang
+    - Yifan Zhang
+    - Ting Liu
+    - Xinpu Liu
+    - Ke Xu
+    - Jianwei Wan
+    - Yulan Guo
+    - Hanyun Wang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Wang_TopNet_Transformer-Efficient_Occupancy_Prediction_Network_for_Octree-Structured_Point_Cloud_Geometry_CVPR_2025_paper.html
+  - year: 2024
+    title: 'C3: High-Performance and Low-Complexity Neural Compression from a Single Image or Video'
+    authors:
+    - Hyunjik Kim
+    - Matthias Bauer
+    - Lucas Theis
+    - Jonathan Richard Schwarz
+    - Emilien Dupont
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Kim_C3_High-Performance_and_Low-Complexity_Neural_Compression_from_a_Single_Image_CVPR_2024_paper.html
+  - year: 2024
+    title: Compact 3D Gaussian Representation for Radiance Field
+    authors:
+    - Joo Chan Lee
+    - Daniel Rho
+    - Xiangyu Sun
+    - Jong Hwan Ko
+    - Eunbyung Park
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Lee_Compact_3D_Gaussian_Representation_for_Radiance_Field_CVPR_2024_paper.html
+  - year: 2024
+    title: Compressed 3D Gaussian Splatting for Accelerated Novel View Synthesis
+    authors:
+    - Simon Niedermayr
+    - Josef Stumpfegger
+    - Rüdiger Westermann
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Niedermayr_Compressed_3D_Gaussian_Splatting_for_Accelerated_Novel_View_Synthesis_CVPR_2024_paper.html
+  - year: 2024
+    title: How Far Can We Compress Instant-NGP-Based NeRF?
+    authors:
+    - Yihang Chen
+    - Qianyi Wu
+    - Mehrtash Harandi
+    - Jianfei Cai
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Chen_How_Far_Can_We_Compress_Instant-NGP-Based_NeRF_CVPR_2024_paper.html
+  - year: 2024
+    title: 'NeRFCodec: Neural Feature Compression Meets Neural Radiance Fields for Memory-Efficient Scene
+      Representation'
+    authors:
+    - Sicheng Li
+    - Hao Li
+    - Yiyi Liao
+    - Lu Yu
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Li_NeRFCodec_Neural_Feature_Compression_Meets_Neural_Radiance_Fields_for_Memory-Efficient_CVPR_2024_paper.html
+- name: Generative and perceptual coding
+  papers:
+  - year: 2026
+    title: 'CADC: Content Adaptive Diffusion-Based Generative Image Compression'
+    authors:
+    - Xihua Sheng
+    - Lingyu Zhu
+    - Tianyu Zhang
+    - Dong Liu
+    - Shiqi Wang
+    - Jing Wang
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Sheng_CADC_Content_Adaptive_Diffusion-Based_Generative_Image_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: 'CoD: A Diffusion Foundation Model for Image Compression'
+    authors:
+    - Zhaoyang Jia
+    - Zihan Zheng
+    - Naifu Xue
+    - Jiahao Li
+    - Bin Li
+    - Zongyu Guo
+    - Xiaoyi Zhang
+    - Houqiang Li
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Jia_CoD_A_Diffusion_Foundation_Model_for_Image_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: Differentiable Vector Quantization for Rate-Distortion Optimization of Generative Image Compression
+    authors:
+    - Shiyin Jiang
+    - Wei Long
+    - Minghao Han
+    - Zhenghao Chen
+    - Ce Zhu
+    - Shuhang Gu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Jiang_Differentiable_Vector_Quantization_for_Rate-Distortion_Optimization_of_Generative_Image_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: Distributed Image Compression with Multimodal Side Information at Extremely Low Bitrates
+    authors:
+    - Guojun Xu
+    - Mingyang Zhang
+    - Jianwen Xiang
+    - Cheng Tan
+    - Yanchao Yang
+    - Junwei Zhou
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Xu_Distributed_Image_Compression_with_Multimodal_Side_Information_at_Extremely_Low_CVPR_2026_paper.html
+  - year: 2026
+    title: 'DiT-IC: Aligned Diffusion Transformer for Efficient Image Compression'
+    authors:
+    - Junqi Shi
+    - Ming Lu
+    - Xingchen Li
+    - Anle Ke
+    - Ruiqi Zhang
+    - Zhan Ma
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Shi_DiT-IC_Aligned_Diffusion_Transformer_for_Efficient_Image_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: Generative Neural Video Compression via Video Diffusion Prior
+    authors:
+    - Qi Mao
+    - Hao Cheng
+    - Tinghan Yang
+    - Libiao Jin
+    - Siwei Ma
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Mao_Generative_Neural_Video_Compression_via_Video_Diffusion_Prior_CVPR_2026_paper.html
+  - year: 2026
+    title: Generative Video Compression with One-Dimensional Latent Representation
+    authors:
+    - Zihan Zheng
+    - Zhaoyang Jia
+    - Naifu Xue
+    - Jiahao Li
+    - Bin Li
+    - Zongyu Guo
+    - Xiaoyi Zhang
+    - Zhenghao Chen
+    - Houqiang Li
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Zheng_Generative_Video_Compression_with_One-Dimensional_Latent_Representation_CVPR_2026_paper.html
+  - year: 2026
+    title: Perceptual Neural Video Compression with Color Separation and Rank Chain
+    authors:
+    - Xiongzhuang Liang
+    - Chuanbo Tang
+    - Zhuoyuan Li
+    - Li Li
+    - Dong Liu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Liang_Perceptual_Neural_Video_Compression_with_Color_Separation_and_Rank_Chain_CVPR_2026_paper.html
+  - year: 2026
+    title: Single-step Diffusion-based Video Coding with Semantic-Temporal Guidance
+    authors:
+    - Naifu Xue
+    - Zhaoyang Jia
+    - Jiahao Li
+    - Bin Li
+    - Zihan Zheng
+    - Yuan Zhang
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Xue_Single-step_Diffusion-based_Video_Coding_with_Semantic-Temporal_Guidance_CVPR_2026_paper.html
+  - year: 2026
+    title: Ultra-Low Bitrate Perceptual Image Compression with Shallow Encoder
+    authors:
+    - Tianyu Zhang
+    - Dong Liu
+    - Chang Wen Chen
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Zhang_Ultra-Low_Bitrate_Perceptual_Image_Compression_with_Shallow_Encoder_CVPR_2026_paper.html
+  - year: 2026
+    title: 'VLIC: Vision-Language Models As Perceptual Judges for Human-Aligned Image Compression'
+    authors:
+    - Kyle Sargent
+    - Ruiqi Gao
+    - Philipp Henzler
+    - Charles Herrmann
+    - Aleksander Holynski
+    - Li Fei-Fei
+    - Jiajun Wu
+    - Jason Y. Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Sargent_VLIC_Vision-Language_Models_As_Perceptual_Judges_for_Human-Aligned_Image_Compression_CVPR_2026_paper.html
+  - year: 2025
+    title: Bridging the Gap between Gaussian Diffusion Models and Universal Quantization for Image Compression
+    authors:
+    - Lucas Relic
+    - Roberto Azevedo
+    - Yang Zhang
+    - Markus Gross
+    - Christopher Schroers
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Relic_Bridging_the_Gap_between_Gaussian_Diffusion_Models_and_Universal_Quantization_CVPR_2025_paper.html
+  - year: 2025
+    title: 'Decouple Distortion from Perception: Region Adaptive Diffusion for Extreme-low Bitrate Perception
+      Image Compression'
+    authors:
+    - Jinchang Xu
+    - Shaokang Wang
+    - Jintao Chen
+    - Zhe Li
+    - Peidong Jia
+    - Fei Zhao
+    - Guoqing Xiang
+    - Zhijian Hao
+    - Shanghang Zhang
+    - Xiaodong Xie
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Xu_Decouple_Distortion_from_Perception_Region_Adaptive_Diffusion_for_Extreme-low_Bitrate_CVPR_2025_paper.html
+  - year: 2025
+    title: 'Good, Cheap, and Fast: Overfitted Image Compression with Wasserstein Distortion'
+    authors:
+    - Jona Ballé
+    - Luca Versari
+    - Emilien Dupont
+    - Hyunjik Kim
+    - Matthias Bauer
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Balle_Good_Cheap_and_Fast_Overfitted_Image_Compression_with_Wasserstein_Distortion_CVPR_2025_paper.html
+  - year: 2025
+    title: Perceptual Video Compression with Neural Wrapping
+    authors:
+    - Muhammad Umar Karim Khan
+    - Aaron Chadha
+    - Mohammad Ashraful Anam
+    - Yiannis Andreopoulos
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Khan_Perceptual_Video_Compression_with_Neural_Wrapping_CVPR_2025_paper.html
+  - year: 2025
+    title: 'PICD: Versatile Perceptual Image Compression with Diffusion Rendering'
+    authors:
+    - Tongda Xu
+    - Jiahao Li
+    - Bin Li
+    - Yan Wang
+    - Ya-Qin Zhang
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Xu_PICD_Versatile_Perceptual_Image_Compression_with_Diffusion_Rendering_CVPR_2025_paper.html
+  - year: 2024
+    title: Generative Latent Coding for Ultra-Low Bitrate Image Compression
+    authors:
+    - Zhaoyang Jia
+    - Jiahao Li
+    - Bin Li
+    - Houqiang Li
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Jia_Generative_Latent_Coding_for_Ultra-Low_Bitrate_Image_Compression_CVPR_2024_paper.html
+  - year: 2024
+    title: Laplacian-guided Entropy Model in Neural Codec with Blur-dissipated Synthesis
+    authors:
+    - Atefeh Khoshkhahtinat
+    - Ali Zafari
+    - Piyush M. Mehta
+    - Nasser M. Nasrabadi
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Khoshkhahtinat_Laplacian-guided_Entropy_Model_in_Neural_Codec_with_Blur-dissipated_Synthesis_CVPR_2024_paper.html
+- name: Coding for machines
+  papers:
+  - year: 2026
+    title: 'AdaRadar: Rate Adaptive Spectral Compression for Radar-based Perception'
+    authors:
+    - Jinho Park
+    - Se Young Chun
+    - Mingoo Seok
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Park_AdaRadar_Rate_Adaptive_Spectral_Compression_for_Radar-based_Perception_CVPR_2026_paper.html
+  - year: 2026
+    title: Discovering Adaptive Task Dependencies for Efficient Multi-Task Representation Compression
+    authors:
+    - Zhimeng Huang
+    - Rongao Yuan
+    - Junlong Gao
+    - Qi Mao
+    - Siwei Ma
+    - Wen Gao
+    - Chuanmin Jia
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Huang_Discovering_Adaptive_Task_Dependencies_for_Efficient_Multi-Task_Representation_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: 'GaussianVision: Vision-Language Alignment from Compressed Image Representations using 2D Gaussian
+      Splatting'
+    authors:
+    - Yasmine Omri
+    - Connor Ding
+    - Tsachy Weissman
+    - Thierry Tambe
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Omri_GaussianVision_Vision-Language_Alignment_from_Compressed_Image_Representations_using_2D_Gaussian_CVPR_2026_paper.html
+  - year: 2026
+    title: Simple but Effective Triplet-Based Compression Strategies for Compact Visual Localization
+    authors:
+    - Torsten Sattler
+    - Zuzana Kukelova
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Sattler_Simple_but_Effective_Triplet-Based_Compression_Strategies_for_Compact_Visual_Localization_CVPR_2026_paper.html
+  - year: 2026
+    title: 'Towards Unified Human Perception and Machine Understanding: Token Flow Guided Compression
+      Framework'
+    authors:
+    - Li Xu
+    - Yingfu Zhang
+    - Kepeng Xu
+    - Gang He
+    - Yunsong Li
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Xu_Towards_Unified_Human_Perception_and_Machine_Understanding_Token_Flow_Guided_CVPR_2026_paper.html
+  - year: 2025
+    title: 'RL-RC-DoT: A Block-level RL agent for Task-Aware Video Compression'
+    authors:
+    - Uri Gadot
+    - Assaf Shocher
+    - Shie Mannor
+    - Gal Chechik
+    - Assaf Hallak
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Gadot_RL-RC-DoT_A_Block-level_RL_agent_for_Task-Aware_Video_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: Test-Time Fine-Tuning of Image Compression Models for Multi-Task Adaptability
+    authors:
+    - Unki Park
+    - Seongmoon Jeong
+    - Youngchan Jang
+    - Gyeong-Moon Park
+    - Jong Hwan Ko
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Park_Test-Time_Fine-Tuning_of_Image_Compression_Models_for_Multi-Task_Adaptability_CVPR_2025_paper.html
+  - year: 2024
+    title: Task-Aware Encoder Control for Deep Video Compression
+    authors:
+    - Xingtong Ge
+    - Jixiang Luo
+    - Xinjie Zhang
+    - Tongda Xu
+    - Guo Lu
+    - Dailan He
+    - Jing Geng
+    - Yan Wang
+    - Jun Zhang
+    - Hongwei Qin
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Ge_Task-Aware_Encoder_Control_for_Deep_Video_Compression_CVPR_2024_paper.html
+- name: Other learned image and video coding
+  papers:
+  - year: 2026
+    title: Adaptive Learned Image Compression with Graph Neural Networks
+    authors:
+    - Yunuo Chen
+    - Bing He
+    - Zezheng Lyu
+    - Hongwei Hu
+    - Qunshan Gu
+    - Yuan Tian
+    - Guo Lu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Chen_Adaptive_Learned_Image_Compression_with_Graph_Neural_Networks_CVPR_2026_paper.html
+  - year: 2026
+    title: Block-based Learned Image Compression without Blocking Artifacts
+    authors:
+    - Jong Wook Kim
+    - Suyong Bahk
+    - TaeHwa Lee
+    - HyunDong Cho
+    - Donghyun Kim
+    - Sung-Chang Lim
+    - Jin Soo Choi
+    - Hui Yong Kim
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Kim_Block-based_Learned_Image_Compression_without_Blocking_Artifacts_CVPR_2026_paper.html
+  - year: 2026
+    title: Content-Adaptive Hierarchical Hyperprior for Neural Video Coding
+    authors:
+    - Junqi Liao
+    - Yaojun Wu
+    - Chaoyi Lin
+    - Zhipin Deng
+    - Li Li
+    - Dong Liu
+    - Xiaoyan Sun
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Liao_Content-Adaptive_Hierarchical_Hyperprior_for_Neural_Video_Coding_CVPR_2026_paper.html
+  - year: 2026
+    title: 'FreqSIC: Frequency-aware Stereo Image Compression with Bi-directional Checkerboard Context
+      Model'
+    authors:
+    - Shiyu Qin
+    - Yongkang Lu
+    - Yimin Zhou
+    - Jiawei Li
+    - Yifan Ren
+    - Yuerong Xue
+    - Shu-Tao Xia
+    - Bin Chen
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Qin_FreqSIC_Frequency-aware_Stereo_Image_Compression_with_Bi-directional_Checkerboard_Context_Model_CVPR_2026_paper.html
+  - year: 2026
+    title: High Resolution Neural Video Coding with Bi-directional Confidence-Guided Reference Information
+      Modeling
+    authors:
+    - Feng Ye
+    - Kai Zhang
+    - Li Zhang
+    - Chuanmin Jia
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Ye_High_Resolution_Neural_Video_Coding_with_Bi-directional_Confidence-Guided_Reference_Information_CVPR_2026_paper.html
+  - year: 2026
+    title: Learned Image Compression via Sparse Attention and Adaptive Frequency
+    authors:
+    - Huidong Ma
+    - Xinyan Shi
+    - Hui Sun
+    - Xiaofei Yue
+    - Xiaoguang Liu
+    - Gang Wang
+    - Wentong Cai
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Ma_Learned_Image_Compression_via_Sparse_Attention_and_Adaptive_Frequency_CVPR_2026_paper.html
+  - year: 2026
+    title: 'MambaSIC: Mamba-based Stereo Image Compression with Bi-directional Multi-reference Entropy
+      Model'
+    authors:
+    - Shiyu Qin
+    - Xinjie Zhang
+    - Zhening Liu
+    - Jinpeng Wang
+    - Bin Chen
+    - Jiawei Li
+    - Yifan Ren
+    - Shu-Tao Xia
+    - Jun Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Qin_MambaSIC_Mamba-based_Stereo_Image_Compression_with_Bi-directional_Multi-reference_Entropy_Model_CVPR_2026_paper.html
+  - year: 2026
+    title: 'OmniZip: Learning a Unified and Lightweight Lossless Compressor for Multi-Modal Data'
+    authors:
+    - Yan Zhao
+    - Zhengxue Cheng
+    - Junxuan Zhang
+    - Dajiang Zhou
+    - Qunshan Gu
+    - Qi Wang
+    - Li Song
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Zhao_OmniZip_Learning_a_Unified_and_Lightweight_Lossless_Compressor_for_Multi-Modal_CVPR_2026_paper.html
+  - year: 2026
+    title: 'Parallax to Align Them All: An OmniParallax Attention Mechanism for Distributed Multi-View
+      Image Compression'
+    authors:
+    - Haotian Zhang
+    - Feiyue Long
+    - Yixin Yu
+    - Jian Xue
+    - Haocheng Tang
+    - Tongda Xu
+    - Zhenning Shi
+    - Yan Wang
+    - Siwei Ma
+    - Jiaqi Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Zhang_Parallax_to_Align_Them_All_An_OmniParallax_Attention_Mechanism_for_CVPR_2026_paper.html
+  - year: 2026
+    title: Real-Time Neural Video Compression with Unified Intra and Inter Coding
+    authors:
+    - Hui Xiang
+    - Yifan Bian
+    - Li Li
+    - Jingran Wu
+    - Xianguo Zhang
+    - Dong Liu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Xiang_Real-Time_Neural_Video_Compression_with_Unified_Intra_and_Inter_Coding_CVPR_2026_paper.html
+  - year: 2026
+    title: Ultra-Fast Neural Video Compression
+    authors:
+    - Jiahao Li
+    - Wenxuan Xie
+    - Zhaoyang Jia
+    - Bin Li
+    - Zongyu Guo
+    - Xiaoyi Zhang
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Li_Ultra-Fast_Neural_Video_Compression_CVPR_2026_paper.html
+  - year: 2026
+    title: What Matters in Practical Learned Image Compression
+    authors:
+    - Kedar Tatwawadi
+    - Parisa Rahimzadeh
+    - Zhanghao Sun
+    - Zhiqi Chen
+    - Ziyun Yang
+    - Sanjay Nair
+    - Divija Hasteer
+    - Oren Rippel
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Tatwawadi_What_Matters_in_Practical_Learned_Image_Compression_CVPR_2026_paper.html
+  - year: 2025
+    title: Augmented Deep Contexts for Spatially Embedded Video Coding
+    authors:
+    - Yifan Bian
+    - Chuanbo Tang
+    - Li Li
+    - Dong Liu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Bian_Augmented_Deep_Contexts_for_Spatially_Embedded_Video_Coding_CVPR_2025_paper.html
+  - year: 2025
+    title: Balanced Rate-Distortion Optimization in Learned Image Compression
+    authors:
+    - Yichi Zhang
+    - Zhihao Duan
+    - Yuning Huang
+    - Fengqing Zhu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Balanced_Rate-Distortion_Optimization_in_Learned_Image_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: 'ECVC: Exploiting Non-Local Correlations in Multiple Frames for Contextual Video Compression'
+    authors:
+    - Wei Jiang
+    - Junru Li
+    - Kai Zhang
+    - Li Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Jiang_ECVC_Exploiting_Non-Local_Correlations_in_Multiple_Frames_for_Contextual_Video_CVPR_2025_paper.html
+  - year: 2025
+    title: Fitted Neural Lossless Image Compression
+    authors:
+    - Zhe Zhang
+    - Zhenzhong Chen
+    - Shan Liu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Fitted_Neural_Lossless_Image_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: 'FLAVC: Learned Video Compression with Feature Level Attention'
+    authors:
+    - Chun Zhang
+    - Heming Sun
+    - Jiro Katto
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_FLAVC_Learned_Video_Compression_with_Feature_Level_Attention_CVPR_2025_paper.html
+  - year: 2025
+    title: Frequency-Biased Synergistic Design for Image Compression and Compensation
+    authors:
+    - Jiaming Liu
+    - Qi Zheng
+    - Zihao Liu
+    - Yilian Zhong
+    - Peiye Liu
+    - Tao Liu
+    - Shusong Xu
+    - Yanheng Lu
+    - Sicheng Li
+    - Dimin Niu
+    - Yibo Fan
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Liu_Frequency-Biased_Synergistic_Design_for_Image_Compression_and_Compensation_CVPR_2025_paper.html
+  - year: 2025
+    title: 'High Dynamic Range Video Compression: A Large-Scale Benchmark Dataset and A Learned Bit-depth
+      Scalable Compression Algorithm'
+    authors:
+    - Zhaoyi Tian
+    - Feifeng Wang
+    - Shiwei Wang
+    - Zihao Zhou
+    - Yao Zhu
+    - Liquan Shen
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Tian_High_Dynamic_Range_Video_Compression_A_Large-Scale_Benchmark_Dataset_and_CVPR_2025_paper.html
+  - year: 2025
+    title: Learned Image Compression with Dictionary-based Entropy Model
+    authors:
+    - Jingbo Lu
+    - Leheng Zhang
+    - Xingyu Zhou
+    - Mu Li
+    - Wen Li
+    - Shuhang Gu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Lu_Learned_Image_Compression_with_Dictionary-based_Entropy_Model_CVPR_2025_paper.html
+  - year: 2025
+    title: Linear Attention Modeling for Learned Image Compression
+    authors:
+    - Donghui Feng
+    - Zhengxue Cheng
+    - Shen Wang
+    - Ronghua Wu
+    - Hongwei Hu
+    - Guo Lu
+    - Li Song
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Feng_Linear_Attention_Modeling_for_Learned_Image_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: 'MambaIC: State Space Models for High-Performance Learned Image Compression'
+    authors:
+    - Fanhu Zeng
+    - Hao Tang
+    - Yihua Shao
+    - Siyu Chen
+    - Ling Shao
+    - Yan Wang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zeng_MambaIC_State_Space_Models_for_High-Performance_Learned_Image_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: Multirate Neural Image Compression with Adaptive Lattice Vector Quantization
+    authors:
+    - Hao Xu
+    - Xiaolin Wu
+    - Xi Zhang
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Xu_Multirate_Neural_Image_Compression_with_Adaptive_Lattice_Vector_Quantization_CVPR_2025_paper.html
+  - year: 2025
+    title: Neural Video Compression with Context Modulation
+    authors:
+    - Chuanbo Tang
+    - Zhuoyuan Li
+    - Yifan Bian
+    - Li Li
+    - Dong Liu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Tang_Neural_Video_Compression_with_Context_Modulation_CVPR_2025_paper.html
+  - year: 2025
+    title: Towards Practical Real-Time Neural Video Compression
+    authors:
+    - Zhaoyang Jia
+    - Bin Li
+    - Jiahao Li
+    - Wenxuan Xie
+    - Linfeng Qi
+    - Houqiang Li
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Jia_Towards_Practical_Real-Time_Neural_Video_Compression_CVPR_2025_paper.html
+  - year: 2025
+    title: 'WISE: A Framework for Gigapixel Whole-Slide-Image Lossless Compression'
+    authors:
+    - Yu Mao
+    - Jun Wang
+    - Nan Guan
+    - Chun Jason Xue
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Mao_WISE_A_Framework_for_Gigapixel_Whole-Slide-Image_Lossless_Compression_CVPR_2025_paper.html
+  - year: 2024
+    title: Learned Lossless Image Compression based on Bit Plane Slicing
+    authors:
+    - Zhe Zhang
+    - Huairui Wang
+    - Zhenzhong Chen
+    - Shan Liu
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Zhang_Learned_Lossless_Image_Compression_based_on_Bit_Plane_Slicing_CVPR_2024_paper.html
+  - year: 2024
+    title: Neural Video Compression with Feature Modulation
+    authors:
+    - Jiahao Li
+    - Bin Li
+    - Yan Lu
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Li_Neural_Video_Compression_with_Feature_Modulation_CVPR_2024_paper.html
+  - year: 2024
+    title: Towards Backward-Compatible Continual Learning of Image Compression
+    authors:
+    - Zhihao Duan
+    - Ming Lu
+    - Justin Yang
+    - Jiangpeng He
+    - Zhan Ma
+    - Fengqing Zhu
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Duan_Towards_Backward-Compatible_Continual_Learning_of_Image_Compression_CVPR_2024_paper.html

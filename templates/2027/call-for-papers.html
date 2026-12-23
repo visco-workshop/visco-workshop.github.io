@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Call for papers</h1>
+    <p class="lead">VisCo invites papers on visual coding for 3D, perception and machines in two tracks: archival papers for the {{ ed.conference.name }} workshop proceedings, due {{ date_short("archival") }}, and non-archival papers, due {{ date_short("nonarchival") }}.</p>
+    {{ m.facts(ed) }}
+    <p class="actions">
+{% if ed.links.openreview %}
+      <a class="button primary" href="{{ ed.links.openreview }}">Submit on OpenReview</a>
+{% endif %}
+      <a class="button" href="{{ ed.links.author_kit }}">CVPR 2027 template</a>
+      <a class="button" href="{{ url(ed.year ~ '/call-for-papers.txt') }}">Plain text version</a>
+      <a class="button" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">Deadlines for your calendar</a>
+    </p>
+  </div>
+</section>
+
+<section class="section" id="topics">
+  <div class="wrap">
+    <h2>Topics</h2>
+    <p>We welcome papers from computer vision, machine learning and the coding community on the topics below and on related ones.</p>
+    {{ m.pillar_cards(ed) }}
+    <h3>Across the three topics</h3>
+    <ul class="inline-list">
+{% for item in ed.cross_cutting %}
+      <li>{{ item }}</li>
+{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="tracks">
+  <div class="wrap">
+    <h2>Two tracks</h2>
+    <div class="cards two">
+{% for track in ed.tracks %}
+      <article class="card" id="{{ track.id }}">
+        <h3>{{ track.name }}</h3>
+        <p class="card-lead">{{ track.summary }}</p>
+        <ul>
+{% for point in track.points %}
+          <li>{{ inline(point) }}</li>
+{% endfor %}
+        </ul>
+        <p class="card-deadline">Deadline: <strong>{{ date_long(track.deadline) }}, {{ ed.date_by_id[track.deadline].time }}</strong></p>
+      </article>
+{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="dates">
+  <div class="wrap narrow">
+    <h2>Important dates</h2>
+    {{ m.dates_table(ed) }}
+    {{ m.aoe_note() }}
+  </div>
+</section>
+
+<section class="section" id="reporting">
+  <div class="wrap narrow">
+    <h2>Reporting compression results</h2>
+    <p>{{ ed.reporting.intro }}</p>
+    <ul>
+{% for item in ed.reporting["items"] %}
+      <li>{{ inline(item) }}</li>
+{% endfor %}
+    </ul>
+{% for paragraph in ed.reporting.more %}
+    <p>{{ inline(paragraph) }}</p>
+{% endfor %}
+  </div>
+</section>
+
+<section class="section" id="ethics">
+  <div class="wrap narrow">
+    <h2>Ethics</h2>
+    <ul>
+{% for item in ed.ethics %}
+      <li>{{ inline(item) }}</li>
+{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="submission">
+  <div class="wrap narrow">
+    <h2>Submission and review</h2>
+    <ul>
+{% for item in ed.policies %}
+      <li>{{ inline(item) }}</li>
+{% endfor %}
+    </ul>
+{% if ed.links.openreview %}
+    <p>Submit on <a href="{{ ed.links.openreview }}">OpenReview</a>.</p>
+{% else %}
+    <p>The OpenReview submission page opens with the call, and this page will link to it.</p>
+{% endif %}
+  </div>
+</section>
+
+<section class="section" id="awards">
+  <div class="wrap narrow">
+    <h2>Awards</h2>
+    <p>{{ inline(ed.awards) }}</p>
+  </div>
+</section>
+
+<section class="section" id="presentation">
+  <div class="wrap narrow">
+    <h2>Presentation</h2>
+    <p>{{ inline(ed.presentation) }}</p>
+  </div>
+</section>
+
+{% if ed.special_issue.announce %}
+<section class="section" id="special-issue">
+  <div class="wrap narrow">
+    <h2>Special issue</h2>
+    <p>{{ inline(ed.special_issue.text) }} <a href="{{ ed.special_issue.url }}">{{ ed.special_issue.journal }}</a>.</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="questions">
+  <div class="wrap narrow">
+    <h2>Questions</h2>
+    <p>See the <a href="{{ url(ed.year ~ '/faq/') }}">questions from authors</a>{% if site.contact_email %}, or write to <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>{% endif %}.</p>
+  </div>
+</section>
+{% endblock %}

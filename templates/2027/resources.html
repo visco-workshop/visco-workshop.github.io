@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap narrow">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Resources for visual coding research</h1>
+    <p class="lead">{{ resources.intro }}</p>
+  </div>
+</section>
+
+<div class="wrap narrow">
+  <section class="section" id="reading">
+    <h2>Reading list</h2>
+    <p><a href="{{ url(ed.year ~ '/reading-list/') }}">Visual coding at CVPR 2024 to 2026</a>: the {{ reading.total }} papers on visual coding in the CVPR main track of those three years, grouped by topic.</p>
+  </section>
+{% for group in resources.groups %}
+  <section class="section" id="{{ group.id }}">
+    <h2>{{ group.name }}</h2>
+    <ul class="resource-list">
+{% for item in group["items"] %}
+      <li><a href="{{ item.url }}">{{ item.name }}</a>: {{ item.text }}</li>
+{% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+{% if site.contact_email %}
+  <p class="note">To suggest a tool or a data set, write to <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
+{% endif %}
+</div>
+{% endblock %}

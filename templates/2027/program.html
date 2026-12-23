@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<section class="page-head">
+  <div class="wrap">
+    <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
+    <h1>Program</h1>
+    <p class="lead">Three keynotes, a primer on how coding papers report results, orals, posters with live decoding demos, and a panel.</p>
+    {{ m.facts(ed) }}
+  </div>
+</section>
+
+<section class="section" id="schedule">
+  <div class="wrap narrow">
+    <h2>Schedule</h2>
+    <p class="note">{{ ed.schedule_note }}</p>
+    <div class="table-wrap">
+    <table class="schedule">
+      <thead><tr><th scope="col">Time</th><th scope="col">Session</th></tr></thead>
+      <tbody>
+{% for item in ed.schedule %}
+        <tr class="{{ item.kind }}">
+          <td><time>{{ item.time }}</time></td>
+          <td>
+{% if item.kind == "keynote" %}
+{% set s = ed.speaker_by_id[item.speaker] %}
+            <span class="session-kind">Keynote</span> <a href="#{{ s.id }}">{{ s.name }}</a>, {{ s.affiliation }}{% if not s.confirmed %} (to be confirmed){% endif %}
+{% if s.talk_title %}
+            <span class="session-note">{{ s.talk_title }}{% if s.talk_status != "confirmed" %} (tentative title){% endif %}</span>
+{% endif %}
+{% elif item.kind == "panel" %}
+            <span class="session-kind">Panel</span> <a href="#panel">{{ ed.panel.title }}</a>
+{% else %}
+            {{ item.title }}
+{% set extra = [item.by, item.note] | select | join(", ") %}
+{% if extra %}
+            <span class="session-note">{{ extra | upperfirst }}</span>
+{% endif %}
+{% endif %}
+          </td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="keynotes">
+  <div class="wrap narrow">
+    <h2>Keynote speakers</h2>
+    <div class="people wide">
+{% for s in ed.speakers %}
+      {{ m.person(s, talk=True, bio=True, anchor=True) }}
+{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="panel">
+  <div class="wrap narrow">
+    <h2>Panel: {{ ed.panel.title }}</h2>
+    <p>{{ ed.panel.description }} The panel lasts {{ ed.panel.minutes }} minutes.</p>
+{% if ed.panel.guests %}
+    <p>Panelists: {% for s in ed.speakers %}{{ s.name }}, {% endfor %}{% for g in ed.panel.guests %}{% if g.get("url") %}<a href="{{ g.url }}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %} ({{ g.affiliation }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% else %}
+    <p>The panelist from computer vision will be announced here.</p>
+{% endif %}
+{% if ed.panel.questions_form %}
+    <p><a href="{{ ed.panel.questions_form }}">Send a question for the panel</a>.</p>
+{% endif %}
+  </div>
+</section>
+
+<section class="section" id="posters">
+  <div class="wrap narrow">
+    <h2>Posters and demos</h2>
+    <p>Every accepted paper, archival or not, is presented as a poster after a one-minute spotlight, and three archival papers are presented as orals. {{ ed.demos }}</p>
+{% if ed.papers %}
+    <p>See the <a href="{{ url(ed.year ~ '/papers/') }}">accepted papers</a>.</p>
+{% endif %}
+  </div>
+</section>
+
+<section class="section" id="recordings">
+  <div class="wrap narrow">
+    <h2>Slides and recordings</h2>
+    <p>Talks are recorded in the CVPR Zoom room. Slides and recordings will be posted on this website after the workshop, with the consent of the speakers.</p>
+  </div>
+</section>
+{% endblock %}

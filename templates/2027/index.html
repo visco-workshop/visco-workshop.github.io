@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">{{ ed.conference.name }} Workshop</p>
+      <h1><span class="h1-acronym">VisCo {{ ed.year }}<span class="visually-hidden">:</span></span> {{ ed.title }}</h1>
+      <p class="lead">{{ ed.abstract }}</p>
+      {{ m.facts(ed) }}
+      <p class="actions">
+        <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}">Call for papers</a>
+{% if ed.links.openreview %}
+        <a class="button" href="{{ ed.links.openreview }}">Submit on OpenReview</a>
+{% endif %}
+        <a class="button" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">Add the deadlines to your calendar</a>
+      </p>
+    </div>
+    <div class="hero-art">{{ motif_svg }}</div>
+  </div>
+</section>
+
+{% if ed.news %}
+<section class="section" id="news">
+  <div class="wrap narrow">
+    <h2>News</h2>
+    <ul class="news">
+{% for item in ed.news | sort(attribute="date", reverse=True) %}
+      <li><time datetime="{{ item.date.isoformat() }}">{{ date_short(item.date) }}</time> <span>{{ inline(item.text) }}</span></li>
+{% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" id="topics">
+  <div class="wrap">
+    <h2>Three topics</h2>
+    {{ m.pillar_cards(ed) }}
+    <p>Across the three topics: {{ ed.cross_cutting | map("lowerfirst") | join("; ") }}. The <a href="{{ url(ed.year ~ '/call-for-papers/') }}">call for papers</a> gives the two tracks and the reporting rules.</p>
+  </div>
+</section>
+
+<section class="section" id="dates">
+  <div class="wrap narrow">
+    <h2>Important dates</h2>
+    {{ m.dates_table(ed) }}
+    {{ m.aoe_note() }}
+  </div>
+</section>
+
+<section class="section" id="speakers">
+  <div class="wrap">
+    <h2>Keynote speakers</h2>
+    <div class="people">
+{% for s in ed.speakers %}
+      {{ m.person(s, talk=True, href=url(ed.year ~ '/program/#' ~ s.id)) }}
+{% endfor %}
+    </div>
+    <p class="more">The program closes with a panel: <a href="{{ url(ed.year ~ '/program/#panel') }}">{{ ed.panel.title }}</a></p>
+  </div>
+</section>
+
+<section class="section" id="why">
+  <div class="wrap narrow">
+    <h2>Why a coding workshop at CVPR</h2>
+{% set years = reading.counts | dictsort %}
+    <p>The CVPR main track accepted {% for year, n in years %}{{ n }}{% if loop.first %} papers on visual coding{% endif %} in {{ year }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}, out of {% for year, n in years %}{{ "{:,}".format(reading.accepted[year]) }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} papers in all. No CVPR workshop of those years was dedicated to visual coding, and the coding community, with its codec engineers, standardization experts and information theorists, rarely attends CVPR. The <a href="{{ url(ed.year ~ '/reading-list/') }}">reading list</a> collects these papers.</p>
+  </div>
+</section>
+
+<section class="section" id="organizers">
+  <div class="wrap">
+    <h2>Organizers</h2>
+    <div class="people">
+{% for o in ed.organizers %}
+      {{ m.person(o, role=True, href=url(ed.year ~ '/organizers/#' ~ o.id)) }}
+{% endfor %}
+    </div>
+{% if site.contact_email %}
+    <p class="more">Contact: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>
+{% endif %}
+  </div>
+</section>
+{% endblock %}

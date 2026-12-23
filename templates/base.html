@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+{% if page.description %}
+<meta name="description" content="{{ page.description }}">
+{% endif %}
+{% if page.noindex %}
+<meta name="robots" content="noindex">
+{% endif %}
+{% if page.canonical %}
+<link rel="canonical" href="{{ page.canonical }}">
+{% for alt in page.alternates %}
+<link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ alt.href }}">
+{% endfor %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VisCo">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="{{ page.canonical }}">
+<meta property="og:locale" content="{{ t.og_locale }}">
+{% if page.image %}
+<meta property="og:image" content="{{ page.image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ page.image_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+{% if site.social.x %}
+<meta name="twitter:site" content="@{{ site.social.x }}">
+{% endif %}
+{% endif %}
+{% for name, code in verification %}
+<meta name="{{ name }}" content="{{ code }}">
+{% endfor %}
+<meta name="theme-color" content="#0a6672">
+<link rel="icon" href="{{ url('favicon.ico') }}" sizes="48x48">
+<link rel="icon" href="{{ url('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url('apple-touch-icon.png') }}">
+<link rel="stylesheet" href="{{ url('css/style.css') }}">
+{% for block in page.jsonld %}
+<script type="application/ld+json">
+{{ block }}
+</script>
+{% endfor %}
+{% if site.goatcounter %}
+<script data-goatcounter="{{ site.goatcounter }}" async src="{{ url('js/count.js') }}"></script>
+{% endif %}
+</head>
+<body>
+<a class="skip-link" href="#main">{{ t.skip }}</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ url('') }}">
+      {{ logo_svg }}
+      <span class="brand-text"><span class="brand-name">VisCo</span><span class="brand-sub">{{ ed.conference.name }} Workshop</span></span>
+    </a>
+    <nav class="site-nav" aria-label="{{ t.nav }}">
+      <ul>
+{% for item in nav %}
+        <li><a href="{{ url(item.path) }}"{% if item.path == page.path %} aria-current="page"{% endif %}{% if item.lang %} lang="{{ item.lang }}" hreflang="{{ item.lang }}"{% endif %}>{{ item.label }}</a></li>
+{% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-title">VisCo {{ ed.year }}</p>
+{% if page.lang == "zh-Hans" %}
+      <p><span lang="en">{{ ed.title }}</span>：<a href="{{ ed.links.cvpr }}" hreflang="en">{{ ed.conference.name }}</a> 半天研讨会，西雅图，{{ ed.when_zh }}。</p>
+{% else %}
+      <p>{{ ed.title }}. A half-day workshop at <a href="{{ ed.links.cvpr }}">{{ ed.conference.name }}</a>, {{ ed.conference.city }}, {{ ed.when }}.</p>
+{% endif %}
+    </div>
+    <ul class="footer-links">
+{% if site.contact_email %}
+      <li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>
+{% endif %}
+      <li><a href="{{ url(ed.year ~ '/call-for-papers.txt') }}"{% if page.lang == "zh-Hans" %} hreflang="en"{% endif %}>{{ t.txt }}</a></li>
+      <li><a href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">{{ t.ics }}</a></li>
+{% if site.social.x %}
+      <li><a href="https://x.com/{{ site.social.x }}">X</a></li>
+{% endif %}
+{% if site.social.bluesky %}
+      <li><a href="https://bsky.app/profile/{{ site.social.bluesky }}">Bluesky</a></li>
+{% endif %}
+{% if site.social.linkedin %}
+      <li><a href="{{ site.social.linkedin }}">LinkedIn</a></li>
+{% endif %}
+{% if site.mirror_url %}
+      <li><a href="{{ site.mirror_url }}" lang="zh-Hans">中国大陆镜像</a></li>
+{% endif %}
+    </ul>
+    <p class="footer-meta">{{ t.updated }} {{ build_date }}</p>
+  </div>
+</footer>
+</body>
+</html>

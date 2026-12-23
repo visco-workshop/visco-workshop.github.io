@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block main %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">{{ ed.conference.name }} 研讨会</p>
+      <h1><span class="h1-acronym" lang="en">VisCo {{ ed.year }}</span><span class="visually-hidden">：</span>面向三维、感知与机器的视觉编码</h1>
+      <p class="lead">英文名称：<span lang="en">{{ ed.title }}</span>。本页是<a href="{{ url(ed.year ~ '/') }}" hreflang="en">英文页面</a>的中文摘要，如有出入，以英文页面为准。</p>
+      {{ m.facts(ed, zh=True) }}
+      <p class="actions">
+        <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}" hreflang="en">征稿通知（英文）</a>
+{% if ed.links.openreview %}
+        <a class="button" href="{{ ed.links.openreview }}">在 OpenReview 投稿</a>
+{% endif %}
+        <a class="button" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">将截止日期加入日历</a>
+      </p>
+    </div>
+    <div class="hero-art">{{ motif_svg }}</div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap narrow">
+    <h2>简介</h2>
+    <p>计算机视觉正在产生大量需要存储和传输的表示：3D 高斯泼溅（3D Gaussian Splatting）与神经场、由生成模型解码的潜变量，以及供机器而非人眼使用的特征和视觉 token。编码领域数十年来一直通过率失真理论、熵编码、标准化和主观质量评价研究这类问题，却很少出现在 CVPR。VisCo 将这两个社区聚集在一起，围绕三个问题展开：如何编码三维与神经表示，如何借助生成式解码器在极低码率下压缩，以及如何面向机器进行编码。</p>
+  </div>
+</section>
+
+<section class="section" id="topics">
+  <div class="wrap">
+    <h2>征稿主题</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>三维与神经表示编码</h3>
+        <ul>
+          <li>静态与动态 3D 高斯泼溅压缩</li>
+          <li>神经场与过拟合编解码器（overfitted codecs）</li>
+          <li>前馈式、可泛化的三维压缩</li>
+          <li>渐进式、多细节层次（LOD）与可流式传输的三维编码</li>
+          <li>以渲染视图衡量的率失真性能</li>
+          <li>面向渲染的点云与网格编码</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>生成式与感知编码</h3>
+        <ul>
+          <li>基于扩散模型、自回归模型与 tokenizer 的极低码率解码器</li>
+          <li>率失真感知（rate-distortion-perception）理论</li>
+          <li>把视觉 tokenizer 视为编解码器</li>
+          <li>语义压缩与文本条件压缩</li>
+          <li>生成式视频编码</li>
+          <li>感知质量指标、主观测试，以及解码图像中幻觉内容的检测</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>面向机器的编码</h3>
+        <ul>
+          <li>面向视觉模型与视觉语言模型的特征、潜变量与 token 压缩</li>
+          <li>需要存储或传输的视觉 token 与缓存，以比特计量</li>
+          <li>分割推理与协同推理，带宽受限条件下的协同感知</li>
+          <li>面向人与机器的可伸缩编码</li>
+          <li>任务感知的率失真优化</li>
+          <li>JPEG AI，以及 MPEG 面向机器的特征编码（FCM）与视频编码（VCM）</li>
+        </ul>
+      </article>
+    </div>
+    <p>跨主题议题：熵模型与实用熵编码；解码复杂度与端侧解码；评测规范（真实码流、相对明确基准的 BD-rate、复杂度报告）；数据集与基准测试；信息论分析；数据编码与模型压缩之间的联系。</p>
+  </div>
+</section>
+
+<section class="section" id="tracks">
+  <div class="wrap">
+    <h2>投稿类别</h2>
+    <div class="cards two">
+      <article class="card">
+        <h3>存档论文（archival）</h3>
+        <ul>
+          <li>原创工作，正文不超过 8 页（不含参考文献），使用 CVPR 2027 模板。</li>
+          <li>在 OpenReview 上双盲评审，每篇至少两份审稿意见。</li>
+          <li>录用论文收录于 CVPR 2027 研讨会论文集，并以海报形式展示，其中三篇将被选为口头报告。</li>
+          <li>适用 CVPR 2027 一稿多投政策：存档论文不得同时在其他会议或期刊审稿。</li>
+        </ul>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("archival") }} {{ ed.date_by_id.archival.time }}</strong></p>
+      </article>
+      <article class="card">
+        <h3>非存档论文（non-archival）</h3>
+        <ul>
+          <li>不超过 4 页（不含参考文献）的扩展摘要，使用 CVPR 2027 模板并匿名，可以是新工作，也可以是正在其他会议审稿的工作。</li>
+          <li>已被 CVPR 2027 录用，或近期被其他同行评审会议（如 ICASSP、ICIP、DCC、PCS、MMSP、ICME）录用的论文，可按原样投稿。</li>
+          <li>以海报和一分钟亮点报告的形式展示，不收录于论文集。</li>
+          <li>评审主要考察与研讨会主题的契合度。</li>
+        </ul>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("nonarchival") }} {{ ed.date_by_id.nonarchival.time }}</strong></p>
+      </article>
+    </div>
+    <p>根据 <a href="{{ ed.links.author_guidelines }}" hreflang="en">CVPR 2027 一稿多投政策</a>，只有经过同行评审、且超过 4 页（不含参考文献）的论文才算正式发表。因此，4 页以内的非存档扩展摘要不影响之后向 ICCV 等 CVF 会议投稿完整论文。</p>
+  </div>
+</section>
+
+<section class="section" id="dates">
+  <div class="wrap narrow">
+    <h2>重要日期</h2>
+    {{ m.dates_table(ed, zh=True) }}
+    {{ m.aoe_note(zh=True) }}
+  </div>
+</section>
+
+<section class="section" id="reporting">
+  <div class="wrap narrow">
+    <h2>结果报告要求</h2>
+    <p>声称取得压缩增益的论文需要报告：</p>
+    <ul>
+      <li>在真实码流上测得的码率；若使用估计码率，需说明理由；</li>
+      <li>计算 BD-rate 所用的基准（anchor）及其版本与配置；</li>
+      <li>完整的测试集，并说明分辨率与裁剪方式；</li>
+      <li>在指明硬件上的解码复杂度或解码时间。</li>
+    </ul>
+    <p>关于生成式解码器的论文，需要在感知指标之外同时报告保真度指标，并展示失败案例。鼓励公开代码；公开代码、解码器与码流的录用论文将在日程中标注。<a href="{{ url(ed.year ~ '/resources/') }}" hreflang="en">资源页面</a>列出了能写出真实码流的熵编码器、参考编码器与常用测试集。</p>
+  </div>
+</section>
+
+<section class="section" id="speakers">
+  <div class="wrap">
+    <h2>特邀报告人</h2>
+    <div class="people">
+{% for s in ed.speakers %}
+      {{ m.person(s, talk=True, href=url(ed.year ~ '/program/#' ~ s.id), zh=True) }}
+{% endfor %}
+    </div>
+    <p class="more">圆桌讨论：<span lang="en">{{ ed.panel.title }}</span>（解码信号应以像素、渲染结果还是任务表现为评判标准？）</p>
+  </div>
+</section>
+
+<section class="section" id="organizers">
+  <div class="wrap">
+    <h2>组织者</h2>
+    <div class="people">
+{% for o in ed.organizers %}
+      {{ m.person(o, href=url(ed.year ~ '/organizers/#' ~ o.id), zh=True) }}
+{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+  <div class="wrap narrow">
+    <h2>常见问题</h2>
+    <p>如果所有作者都无法前往西雅图，可由同事代为展示海报，作者另外提交一段三分钟的视频。美国签证办理可能需要数月，请在论文录用后尽快申请。</p>
+    <p>所有作者在投稿时都需要完整的 OpenReview 个人资料。没有机构邮箱的账户需要 OpenReview 团队人工审核，可能需要一些时间，请尽早注册。</p>
+    <p>每位作者在 VisCo 最多可出现在 10 篇投稿中（两个类别合计）。</p>
+{% if site.contact_email %}
+    <p>联系邮箱：<a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>
+{% endif %}
+{% if site.mirror_url %}
+    <p>中国大陆读者也可以访问<a href="{{ site.mirror_url }}">镜像站点</a>。</p>
+{% endif %}
+  </div>
+</section>
+{% endblock %}

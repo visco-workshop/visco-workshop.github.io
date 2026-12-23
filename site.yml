@@ -1,0 +1,49 @@
+# Site-wide settings for the VisCo website.
+#
+# Every link inside the site is relative, so the built folder works on GitHub
+# Pages, on a mirror or under a sub-path. base_url is used only where an
+# absolute address is required: canonical links, the sitemap, social cards,
+# structured data and IndexNow.
+
+base_url: https://visco-workshop.github.io   # final address, no trailing slash
+name: VisCo
+current_edition: 2027
+
+# false: every page carries <meta name="robots" content="noindex">.
+# Set to true on launch day; the build then refuses to run while blocking
+# items remain open (see the end of the build output).
+launched: false
+
+contact_email: ""          # shared address for the organizers
+
+home:
+  title: "VisCo: Visual Coding for 3D, Perception, and Machines"
+  description: >-
+    VisCo is a workshop series on visual coding for 3D, perception and machines.
+    Its first edition is a half-day workshop at CVPR 2027 in Seattle, in June 2027.
+
+# Accounts, without @. Empty entries are not shown.
+social:
+  x: ""
+  bluesky: ""
+  linkedin: ""             # full URL of the LinkedIn page
+
+# Search engine verification codes (the content attribute of each meta tag).
+verification:
+  google: ""               # google-site-verification
+  bing: ""                 # msvalidate.01
+  baidu: ""                # baidu-site-verification
+  yandex: ""               # yandex-verification
+
+# IndexNow tells Bing, Yandex, Naver and Seznam about changed pages right after
+# each deployment. Any string of 8 to 128 letters, digits or dashes; it is public.
+indexnow_key: ""
+
+# Optional GoatCounter analytics (no cookies). Set the endpoint, for instance
+# https://visco.goatcounter.com/count, and save https://gc.zgo.at/count.js as
+# static/js/count.js so that no script is loaded from another host.
+goatcounter: ""
+
+# Optional copy of the site for readers in mainland China, for instance on a
+# Hong Kong host. Shown in the footer and on the Chinese page.
+mirror_url: ""
