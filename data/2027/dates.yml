@@ -1,0 +1,47 @@
+# Important dates, in chronological order.
+#   deadline: true   shows the date in color and puts it in the calendar file
+#   final: false     the date is still under discussion; pages mark it as tentative
+#   time:            shown after the label, for instance "23:59 AoE"
+
+dates:
+  - id: call
+    label: Call for papers opens
+    label_zh: 征稿开始
+    date: 2027-01-13
+  - id: archival
+    label: Archival track, submission deadline
+    label_zh: 存档论文截稿
+    date: 2027-03-10
+    time: "23:59 AoE"
+    deadline: true
+    final: false
+  - id: archival_decisions
+    label: Archival track, decisions
+    label_zh: 存档论文录用通知
+    date: 2027-03-25
+  - id: archival_metadata
+    label: Accepted archival papers, final titles and author lists
+    label_zh: 录用的存档论文确定标题与作者名单
+    date: 2027-03-29
+    time: AoE
+    deadline: true
+  - id: nonarchival
+    label: Non-archival track, submission deadline
+    label_zh: 非存档论文截稿
+    date: 2027-04-16
+    time: "23:59 AoE"
+    deadline: true
+  - id: camera_ready
+    label: Accepted archival papers, camera-ready
+    label_zh: 存档论文终稿（camera-ready）
+    date: 2027-04-23
+    time: AoE
+    deadline: true
+  - id: nonarchival_decisions
+    label: Non-archival track, decisions
+    label_zh: 非存档论文录用通知
+    date: 2027-05-03
+  - id: workshop
+    label: Workshop at CVPR 2027, Seattle
+    label_zh: 研讨会（CVPR 2027，西雅图）
+    date: null                    # follows `day` in edition.yml

@@ -2,21 +2,24 @@
 {% import "macros.html" as m with context %}
 {% block main %}
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <p class="eyebrow">{{ ed.conference.name }} 研讨会</p>
-      <h1><span class="h1-acronym" lang="en">VisCo {{ ed.year }}</span><span class="visually-hidden">：</span>面向三维、感知与机器的视觉编码</h1>
-      <p class="lead">英文名称：<span lang="en">{{ ed.title }}</span>。本页是<a href="{{ url(ed.year ~ '/') }}" hreflang="en">英文页面</a>的中文摘要，如有出入，以英文页面为准。</p>
+{% if hero %}
+  <picture class="hero-art">
+    <source type="image/webp" srcset="{{ url(hero.webp) }} 1200w, {{ url(hero.webp2x) }} 2400w" sizes="100vw">
+    <img src="{{ url(hero.jpg) }}" alt="" width="1200" height="600" fetchpriority="high" decoding="async">
+  </picture>
+{% endif %}
+  <div class="wrap hero-inner">
+      <p class="eyebrow">{{ ed.conference.name }} 研讨会，西雅图</p>
+      <h1 class="hero-title"><span class="wordmark" lang="en">VisCo {{ ed.year }}</span><span class="visually-hidden">：</span><span class="hero-sub">面向三维、感知与机器的视觉编码</span></h1>
+      <p class="lead">英文名称：<span lang="en">{{ ed.title }}</span>。本页是<a href="{{ url(ed.home_path) }}" hreflang="en">英文页面</a>的中文摘要，如有出入，以英文页面为准。</p>
       {{ m.facts(ed, zh=True) }}
       <p class="actions">
         <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}" hreflang="en">征稿通知（英文）</a>
 {% if ed.links.openreview %}
         <a class="button" href="{{ ed.links.openreview }}">在 OpenReview 投稿</a>
 {% endif %}
-        <a class="button" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">将截止日期加入日历</a>
+        <a class="button ghost" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">将截止日期加入日历</a>
       </p>
-    </div>
-    <div class="hero-art">{{ motif_svg }}</div>
   </div>
 </section>
 
@@ -61,7 +64,7 @@
           <li>分割推理与协同推理，带宽受限条件下的协同感知</li>
           <li>面向人与机器的可伸缩编码</li>
           <li>任务感知的率失真优化</li>
-          <li>JPEG AI，以及 MPEG 面向机器的特征编码（FCM）与视频编码（VCM）</li>
+          <li><a href="https://jpeg.org/jpegai/" hreflang="en">JPEG AI</a>，以及 MPEG <a href="https://www.mpeg.org/standards/MPEG-AI/4/" hreflang="en">面向机器的特征编码（FCM）</a>与<a href="https://www.mpeg.org/standards/MPEG-AI/2/" hreflang="en">视频编码（VCM）</a></li>
         </ul>
       </article>
     </div>
@@ -77,11 +80,11 @@
         <h3>存档论文（archival）</h3>
         <ul>
           <li>原创工作，正文不超过 8 页（不含参考文献），使用 CVPR 2027 模板。</li>
-          <li>在 OpenReview 上双盲评审，每篇至少两份审稿意见。</li>
+          <li>在 <a href="https://openreview.net/" hreflang="en">OpenReview</a> 上双盲评审，每篇至少两份审稿意见。</li>
           <li>录用论文收录于 CVPR 2027 研讨会论文集，并以海报形式展示，其中三篇将被选为口头报告。</li>
-          <li>适用 CVPR 2027 一稿多投政策：存档论文不得同时在其他会议或期刊审稿。</li>
+          <li>适用 <a href="{{ ed.links.author_guidelines }}#id.whjaylel2bb6" hreflang="en">CVPR 2027 一稿多投政策</a>：存档论文不得同时在其他会议或期刊审稿。</li>
         </ul>
-        <p class="card-deadline">截稿：<strong>{{ zh_date("archival") }} {{ ed.date_by_id.archival.time }}</strong></p>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("archival") }} {{ ed.date_by_id.archival.time }}</strong>{% if not ed.date_by_id.archival.final %} <span class="tag">暂定</span>{% endif %}</p>
       </article>
       <article class="card">
         <h3>非存档论文（non-archival）</h3>
@@ -91,10 +94,10 @@
           <li>以海报和一分钟亮点报告的形式展示，不收录于论文集。</li>
           <li>评审主要考察与研讨会主题的契合度。</li>
         </ul>
-        <p class="card-deadline">截稿：<strong>{{ zh_date("nonarchival") }} {{ ed.date_by_id.nonarchival.time }}</strong></p>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("nonarchival") }} {{ ed.date_by_id.nonarchival.time }}</strong>{% if not ed.date_by_id.nonarchival.final %} <span class="tag">暂定</span>{% endif %}</p>
       </article>
     </div>
-    <p>根据 <a href="{{ ed.links.author_guidelines }}" hreflang="en">CVPR 2027 一稿多投政策</a>，只有经过同行评审、且超过 4 页（不含参考文献）的论文才算正式发表。因此，4 页以内的非存档扩展摘要不影响之后向 ICCV 等 CVF 会议投稿完整论文。</p>
+    <p>根据 <a href="{{ ed.links.author_guidelines }}#id.whjaylel2bb6" hreflang="en">CVPR 2027 一稿多投政策</a>，只有经过同行评审、且超过 4 页（不含参考文献）的论文才算正式发表。因此，4 页以内的非存档扩展摘要不影响之后向 ICCV 等 CVF 会议投稿完整论文。</p>
   </div>
 </section>
 
@@ -123,7 +126,7 @@
 <section class="section" id="speakers">
   <div class="wrap">
     <h2>特邀报告人</h2>
-    <div class="people">
+    <div class="people speakers">
 {% for s in ed.speakers %}
       {{ m.person(s, talk=True, href=url(ed.year ~ '/program/#' ~ s.id), zh=True) }}
 {% endfor %}

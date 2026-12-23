@@ -35,11 +35,14 @@
 {% for name, code in verification %}
 <meta name="{{ name }}" content="{{ code }}">
 {% endfor %}
-<meta name="theme-color" content="#0a6672">
+<meta name="theme-color" content="#0a1430">
 <link rel="icon" href="{{ url('favicon.ico') }}" sizes="48x48">
 <link rel="icon" href="{{ url('favicon.svg') }}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{{ url('apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ url('css/style.css') }}">
+{% if hero %}
+<style>:root { --art: url("{{ url(hero.webp) }}"); }</style>
+{% endif %}
 {% for block in page.jsonld %}
 <script type="application/ld+json">
 {{ block }}
@@ -53,14 +56,14 @@
 <a class="skip-link" href="#main">{{ t.skip }}</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="{{ url('') }}">
+    <a class="brand" href="{{ url(ed.home_path) }}">
       {{ logo_svg }}
       <span class="brand-text"><span class="brand-name">VisCo</span><span class="brand-sub">{{ ed.conference.name }} Workshop</span></span>
     </a>
     <nav class="site-nav" aria-label="{{ t.nav }}">
       <ul>
 {% for item in nav %}
-        <li><a href="{{ url(item.path) }}"{% if item.path == page.path %} aria-current="page"{% endif %}{% if item.lang %} lang="{{ item.lang }}" hreflang="{{ item.lang }}"{% endif %}>{{ item.label }}</a></li>
+        <li><a href="{{ url(item.path) }}"{% if item.path == page.nav_path %} aria-current="page"{% endif %}{% if item.lang %} lang="{{ item.lang }}" hreflang="{{ item.lang }}"{% endif %}>{{ item.label }}</a></li>
 {% endfor %}
       </ul>
     </nav>
@@ -71,8 +74,8 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div>
-      <p class="footer-title">VisCo {{ ed.year }}</p>
+    <div class="footer-about">
+      <p class="footer-brand">{{ logo_svg }}<span>VisCo {{ ed.year }}</span></p>
 {% if page.lang == "zh-Hans" %}
       <p><span lang="en">{{ ed.title }}</span>：<a href="{{ ed.links.cvpr }}" hreflang="en">{{ ed.conference.name }}</a> 半天研讨会，西雅图，{{ ed.when_zh }}。</p>
 {% else %}
@@ -98,7 +101,7 @@
       <li><a href="{{ site.mirror_url }}" lang="zh-Hans">中国大陆镜像</a></li>
 {% endif %}
     </ul>
-    <p class="footer-meta">{{ t.updated }} {{ build_date }}</p>
+    <p class="footer-meta">{{ t.updated }} {{ build_date }}{% if editions | length > 1 %}. {% for year, e in editions | dictsort(reverse=True) %}<a href="{{ url(e.home_path) }}">VisCo {{ year }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
   </div>
 </footer>
 </body>

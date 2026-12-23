@@ -1,0 +1,52 @@
+# The program: schedule, panel and demos. Keynote speakers are in people.yml.
+
+panel:
+  title: "Pixels, renderings or tasks, what should a decoded signal be judged against?"
+  minutes: 40
+  description: >-
+    The keynote speakers discuss this question with a computer vision researcher
+    who uses compressed representations in a downstream vision system. Questions
+    from attendees are collected before the workshop, and a live poll runs during
+    the panel.
+  guests: []                      # the vision-side panelist, once confirmed: {name, affiliation, url}
+  questions_form: ""              # link to the form for questions, from 1 June
+
+demos: >-
+  Two demo tables in the poster area show codecs decoding live: 3D scenes, images
+  and video. A short call for demos will follow.
+
+schedule_note: >-
+  Tentative. Times assume a morning session and shift if CVPR assigns an afternoon one.
+
+schedule:
+  - time: "08:30"
+    title: Welcome
+    by: The organizers
+  - time: "08:40"
+    title: "Primer: what a coding paper reports"
+    by: The organizers
+    note: with the [draft reporting checklist](page:2027/call-for-papers/#reporting)
+  - time: "08:55"
+    kind: keynote
+    speaker: li-zhang
+  - time: "09:30"
+    kind: keynote
+    speaker: fengqing-maggie-zhu
+  - time: "10:05"
+    title: Oral session
+    note: three archival papers
+  - time: "10:30"
+    title: One-minute poster spotlights
+  - time: "10:45"
+    kind: break
+    title: Coffee break, posters and live demos
+  - time: "12:00"
+    kind: keynote
+    speaker: ivan-v-bajic
+  - time: "12:35"
+    kind: panel
+  - time: "13:15"
+    title: Awards and closing
+  - time: "13:25"
+    kind: end
+    title: End of the workshop

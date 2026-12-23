@@ -13,7 +13,7 @@
 <section class="section" id="schedule">
   <div class="wrap narrow">
     <h2>Schedule</h2>
-    <p class="note">{{ ed.schedule_note }}</p>
+    <p class="note">{{ inline(ed.schedule_note) }}</p>
     <div class="table-wrap">
     <table class="schedule">
       <thead><tr><th scope="col">Time</th><th scope="col">Session</th></tr></thead>
@@ -24,9 +24,11 @@
           <td>
 {% if item.kind == "keynote" %}
 {% set s = ed.speaker_by_id[item.speaker] %}
-            <span class="session-kind">Keynote</span> <a href="#{{ s.id }}">{{ s.name }}</a>, {{ s.affiliation }}{% if not s.confirmed %} (to be confirmed){% endif %}
+            <span class="session-kind">Keynote</span> <a href="#{{ s.id }}">{{ s.name }}</a>, {{ s.affiliation | unlink }}{% if not s.confirmed %} (to be confirmed){% endif %}
 {% if s.talk_title %}
-            <span class="session-note">{{ s.talk_title }}{% if s.talk_status != "confirmed" %} (tentative title){% endif %}</span>
+            <span class="session-note">{{ s.talk_title }}{% if not s.title_final %} (tentative title){% endif %}</span>
+{% elif s.topic %}
+            <span class="session-note">Talk on {{ s.topic }}</span>
 {% endif %}
 {% elif item.kind == "panel" %}
             <span class="session-kind">Panel</span> <a href="#panel">{{ ed.panel.title }}</a>
@@ -34,7 +36,7 @@
             {{ item.title }}
 {% set extra = [item.by, item.note] | select | join(", ") %}
 {% if extra %}
-            <span class="session-note">{{ extra | upperfirst }}</span>
+            <span class="session-note">{{ inline(extra | upperfirst) }}</span>
 {% endif %}
 {% endif %}
           </td>
@@ -49,9 +51,9 @@
 <section class="section" id="keynotes">
   <div class="wrap narrow">
     <h2>Keynote speakers</h2>
-    <div class="people wide">
+    <div class="people rows">
 {% for s in ed.speakers %}
-      {{ m.person(s, talk=True, bio=True, anchor=True) }}
+      {{ m.person(s, layout="row", talk=True, bio=True, anchor=True) }}
 {% endfor %}
     </div>
   </div>
@@ -60,9 +62,9 @@
 <section class="section" id="panel">
   <div class="wrap narrow">
     <h2>Panel: {{ ed.panel.title }}</h2>
-    <p>{{ ed.panel.description }} The panel lasts {{ ed.panel.minutes }} minutes.</p>
+    <p>{{ inline(ed.panel.description) }} The panel lasts {{ ed.panel.minutes }} minutes.</p>
 {% if ed.panel.guests %}
-    <p>Panelists: {% for s in ed.speakers %}{{ s.name }}, {% endfor %}{% for g in ed.panel.guests %}{% if g.get("url") %}<a href="{{ g.url }}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %} ({{ g.affiliation }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    <p>Panelists: {% for s in ed.speakers %}{{ s.name }}, {% endfor %}{% for g in ed.panel.guests %}{% if g.get("url") %}<a href="{{ g.url }}">{{ g.name }}</a>{% else %}{{ g.name }}{% endif %} ({{ g.affiliation | unlink }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
 {% else %}
     <p>The panelist from computer vision will be announced here.</p>
 {% endif %}
@@ -75,7 +77,7 @@
 <section class="section" id="posters">
   <div class="wrap narrow">
     <h2>Posters and demos</h2>
-    <p>Every accepted paper, archival or not, is presented as a poster after a one-minute spotlight, and three archival papers are presented as orals. {{ ed.demos }}</p>
+    <p>Every accepted paper, archival or not, is presented as a poster after a one-minute spotlight, and three archival papers are presented as orals. {{ inline(ed.demos) }}</p>
 {% if ed.papers %}
     <p>See the <a href="{{ url(ed.year ~ '/papers/') }}">accepted papers</a>.</p>
 {% endif %}

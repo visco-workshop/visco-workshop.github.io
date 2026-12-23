@@ -13,7 +13,7 @@
 {% set items = ed.papers | selectattr("track", "equalto", track.id) | list %}
 {% if items %}
   <section class="section" id="{{ track.id }}-papers">
-    <h2>{{ track.name }} <span class="count">{{ items | length }} papers</span></h2>
+    <h2>{{ track.name }} <span class="count">{{ items | length }} paper{{ "" if items | length == 1 else "s" }}</span></h2>
     <ol class="papers">
 {% for p in items %}
       <li>{% if p.get("url") %}<a href="{{ p.url }}">{{ p.title }}</a>{% else %}<span>{{ p.title }}</span>{% endif %}<span class="authors">{{ p.authors | join(", ") }}</span>{% if p.get("oral") or p.get("code") %}<span class="venue">{{ ((["Oral"] if p.get("oral") else []) + (["code, decoder and bitstreams released"] if p.get("code") else [])) | join(", ") }}</span>{% endif %}</li>

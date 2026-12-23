@@ -2,9 +2,10 @@
 # Each entry: name, url, text. Check new links with `python build.py --external`.
 
 intro: >-
-  Tools and data that help report compression results the way the VisCo call
-  asks: rates from real bitstreams, stated anchors, standard test sets. The list
-  grows with the workshop, and suggestions are welcome.
+  Tools and data for reporting compression results as the [VisCo
+  call](page:2027/call-for-papers/#reporting) asks, with rates from real
+  bitstreams, stated anchors and standard test sets. The list grows with the
+  workshop, and suggestions are welcome.
 
 groups:
   - id: libraries

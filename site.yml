@@ -7,20 +7,16 @@
 
 base_url: https://visco-workshop.github.io   # final address, no trailing slash
 name: VisCo
-current_edition: 2027
+current_edition: 2027                         # its overview is the home page
+description: >-
+  VisCo is a workshop series on visual coding for 3D, perception and machines.
+  Its first edition is a half-day workshop at CVPR 2027 in Seattle, in June 2027.
 
-# false: every page carries <meta name="robots" content="noindex">.
-# Set to true on launch day; the build then refuses to run while blocking
-# items remain open (see the end of the build output).
-launched: false
+# true: search engines may index the pages (the Chinese page waits for
+# zh_reviewed in data/<year>/edition.yml). false: every page carries noindex.
+indexing: true
 
 contact_email: ""          # shared address for the organizers
-
-home:
-  title: "VisCo: Visual Coding for 3D, Perception, and Machines"
-  description: >-
-    VisCo is a workshop series on visual coding for 3D, perception and machines.
-    Its first edition is a half-day workshop at CVPR 2027 in Seattle, in June 2027.
 
 # Accounts, without @. Empty entries are not shown.
 social:
@@ -35,9 +31,10 @@ verification:
   baidu: ""                # baidu-site-verification
   yandex: ""               # yandex-verification
 
-# IndexNow tells Bing, Yandex, Naver and Seznam about changed pages right after
-# each deployment. Any string of 8 to 128 letters, digits or dashes; it is public.
-indexnow_key: ""
+# IndexNow tells Bing (also behind cn.bing.com), Yandex, Naver and Seznam
+# about the pages right after each deployment. Any string of 8 to 128
+# letters, digits or dashes; it is public by design.
+indexnow_key: "205162943631b9d5c4798471ea0c1d8e"
 
 # Optional GoatCounter analytics (no cookies). Set the endpoint, for instance
 # https://visco.goatcounter.com/count, and save https://gc.zgo.at/count.js as

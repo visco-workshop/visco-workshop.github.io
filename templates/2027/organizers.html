@@ -12,9 +12,9 @@
 <section class="section" id="committee">
   <div class="wrap narrow">
     <h2>Organizing committee</h2>
-    <div class="people wide">
+    <div class="people rows">
 {% for o in ed.organizers %}
-      {{ m.person(o, role=True, bio=True, anchor=True) }}
+      {{ m.person(o, layout="row", role=True, bio=True, anchor=True) }}
 {% endfor %}
     </div>
   </div>
@@ -30,13 +30,13 @@
     <h3>{{ label }}</h3>
     <ul class="pc-list">
 {% for p in members %}
-      <li>{% if p.get("url") %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}, {{ p.affiliation }}</li>
+      <li>{% if p.get("url") %}<a href="{{ p.url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}, {{ inline(p.affiliation) }}</li>
 {% endfor %}
     </ul>
 {% endif %}
 {% endfor %}
 {% else %}
-    <p>The program committee brings together researchers from computer vision and from the coding community. Its members will be listed here once they have confirmed.</p>
+    <p>Members of the program committee come from computer vision and from the coding community. They are listed here once they have confirmed.</p>
 {% endif %}
 {% if "reviewers" in ed.page_slugs %}
     <p>To join it, see the <a href="{{ url(ed.year ~ '/reviewers/') }}">call for reviewers</a>.</p>

@@ -1,0 +1,123 @@
+# The call for papers: topics, tracks, rules for authors and reviewing.
+
+abstract: >-
+  Computer vision now produces representations that someone has to store or
+  transmit: Gaussian splats and neural fields, latents decoded by generative
+  models, features and tokens read by machines instead of people. The coding
+  community has studied this problem for decades through rate-distortion theory,
+  entropy coding, standardization and subjective testing, but it rarely comes to
+  CVPR. VisCo gathers both communities around three questions: how to
+  code 3D and neural representations, how to compress at very low bitrates with
+  generative decoders, and how to code for machines.
+
+pillars:
+  - id: 3d
+    name: Coding of 3D and neural representations
+    short: Gaussian splats, neural fields, point clouds and meshes turned into bitstreams.
+    topics:
+      - Compression of static and dynamic 3D Gaussian splatting
+      - Neural fields and overfitted codecs
+      - Feed-forward and generalizable 3D compression
+      - Progressive, level-of-detail and streamable 3D coding
+      - Rate-distortion measured on rendered views
+      - Point clouds and meshes coded for rendering
+  - id: generative
+    name: Generative and perceptual coding
+    short: Decoders that generate part of the image at very low bitrates, and how to evaluate them.
+    topics:
+      - Diffusion, autoregressive and tokenizer-based decoders at very low bitrates
+      - Rate-distortion-perception theory
+      - Visual tokenizers seen as codecs
+      - Semantic and text-conditioned compression
+      - Generative video coding
+      - Perceptual metrics, subjective testing, and detection of hallucinated content in decoded images
+  - id: machines
+    name: Coding for machines
+    short: Coding the information that a vision model needs for its task.
+    topics:
+      - Compression of features, latents and tokens for vision and vision-language models
+      - Visual tokens and caches that are stored or sent, measured in bits
+      - Split and collaborative inference, collaborative perception under bandwidth limits
+      - Scalable coding for humans and machines
+      - Task-aware rate-distortion optimization
+      - "[JPEG AI](https://jpeg.org/jpegai/), MPEG [Feature Coding for Machines](https://www.mpeg.org/standards/MPEG-AI/4/) and [Video Coding for Machines](https://www.mpeg.org/standards/MPEG-AI/2/)"
+
+cross_cutting:
+  - Entropy models and practical entropy coding
+  - Decoder complexity and on-device decoding
+  - Evaluation protocols (real bitstreams, BD-rate against stated anchors, complexity reporting)
+  - Datasets and benchmarks
+  - Information-theoretic analyses
+  - Links between data coding and model compression
+
+tracks:
+  - id: archival
+    name: Archival track
+    summary: Full papers, published in the CVPR 2027 workshop proceedings.
+    deadline: archival
+    points:
+      - Original work of up to 8 pages excluding references, in the CVPR 2027 template.
+      - Double-blind review on [OpenReview](https://openreview.net/), with at least two reviews per paper.
+      - Accepted papers appear in the CVPR 2027 workshop proceedings and are presented as posters; three of them are selected for oral presentation.
+      - The [CVPR 2027 dual-submission policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6) applies, so an archival paper cannot be under review elsewhere.
+  - id: nonarchival
+    name: Non-archival track
+    summary: Posters for new work, work under review, and papers already accepted elsewhere.
+    deadline: nonarchival
+    points:
+      - Extended abstracts of up to 4 pages excluding references, in the CVPR 2027 template and anonymized, for new work or work under review elsewhere.
+      - Papers accepted at CVPR 2027, or recently accepted at another peer-reviewed venue such as ICASSP, ICIP, DCC, PCS, MMSP or ICME, submitted as they are.
+      - Presented as posters with a one-minute spotlight, and not included in the proceedings.
+      - Reviewed for fit with the topics of the workshop.
+
+reporting:
+  intro: "Submissions that claim compression gains report:"
+  items:
+    - rates measured on actual bitstreams, or the reason when a rate is estimated;
+    - the [anchors](page:2027/resources/#anchors) used for [BD-rate](page:2027/resources/#evaluation), with their versions and configurations;
+    - the [test sets](page:2027/resources/#test-sets), complete, with resolution and cropping stated;
+    - decoding complexity or decoding time, on named hardware.
+  more:
+    - Papers on generative decoders report a fidelity metric next to any perceptual metric, and show failure cases.
+    - Code release is encouraged. Accepted papers that release code, decoder and bitstreams are marked in the program.
+    - The [resources page](page:2027/resources/) lists entropy coders that write real bitstreams, reference codecs and test sets.
+
+ethics:
+  - Submissions that use 3D captures of people or of private spaces state consent and licensing.
+  - Generative decoders can add plausible details that were not in the source. Papers on generative coding discuss failure cases, in particular where decoded images may serve as evidence.
+  - Sending features instead of images does not by itself protect privacy. Work that measures what features leak, or discusses dual use, is welcome.
+  - Reviewers flag ethical concerns following the [CVPR 2027 ethics guidelines](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.ul314n4jk9ni).
+
+policies:
+  - Every author needs a complete [OpenReview profile](https://docs.openreview.net/getting-started/creating-an-openreview-profile/signing-up-for-openreview) at submission time. Profiles created without an institutional email address are activated by hand by the OpenReview team, which can take time, so create yours early.
+  - An author can appear on at most 10 submissions to VisCo, a limit set by the [CVPR 2027 workshop rules](https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops).
+  - A paper co-authored by an organizer is handled by a program committee member, and the organizer takes no part in its review. Such papers are not eligible for awards.
+  - Use the [CVPR 2027 template](https://github.com/cvpr-org/author-kit/releases/tag/CVPR2027-v1) and follow the [CVPR 2027 author guidelines](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines) for formatting and anonymity.
+
+awards: >-
+  Best paper and best student paper awards are chosen among the archival papers.
+  The student award requires a student first author. Papers co-authored by an
+  organizer are not eligible.
+
+presentation: >-
+  VisCo is an in-person workshop. If no author can travel, a colleague may present
+  the poster, and the authors send a three-minute video. Talks are recorded in the
+  CVPR Zoom room, and slides and recordings are posted on this website after the
+  workshop, with the consent of the speakers.
+
+# Reviewing, shown on the reviewers page. Each window opens after the deadline
+# of its track and closes before its decisions; the build checks this. The
+# windows are listed as open items until final: true.
+reviewing:
+  final: false
+  form_closes: 2027-02-26
+  invitations_by: 2027-03-01
+  windows:
+    - track: archival
+      start: 2027-03-12
+      end: 2027-03-22
+      load: up to three papers of up to 8 pages
+    - track: nonarchival
+      start: 2027-04-19
+      end: 2027-04-28
+      load: a few extended abstracts of up to 4 pages, reviewed for fit with the topics

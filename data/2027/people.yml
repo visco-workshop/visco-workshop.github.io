@@ -1,0 +1,113 @@
+# Speakers, organizers and program committee. Names of people go here only
+# after they have agreed in writing.
+#
+# Photos: put a square or portrait photo in the photos/ folder at the top of
+# the repository, named after the id below (photos/li-zhang.jpg, .png or
+# .webp). The build crops and resizes it. If the face is cut, add
+# photo_focus: a number from 0 (top of the photo) to 1 (bottom) giving the
+# height of the face; the default is 0.42.
+#
+# Affiliations and biographies may contain links, written as
+# [Purdue University](https://www.purdue.edu/). A value that starts with a
+# link must be put in double quotes.
+
+speakers:
+  - id: li-zhang
+    name: Li Zhang
+    affiliation: "[ByteDance](https://www.bytedance.com/)"
+    url: https://scholar.google.com/citations?user=8G5-2OMAAAAJ
+    confirmed: true               # in-person attendance confirmed in writing
+    talk_title: "Pushing the Frontiers of Video Compression: From Coding Advances to Real-World Applications"
+    title_final: false            # false adds "(tentative title)"
+    bio_final: false              # false until the speaker sends a biography
+    bio: >-
+      Li Zhang leads the Multimedia Lab at ByteDance in San Diego, working on image
+      and video compression, neural coding, and AI methods for multimedia
+      processing, understanding and generation, in 2D and 3D. Zhang previously held
+      positions at Qualcomm and Peking University and has contributed to the
+      H.266/VVC, H.265/HEVC, AVS, MPEG G-PCC, IEEE 1857 and JPEG AI standards.
+  - id: fengqing-maggie-zhu
+    name: Fengqing Maggie Zhu
+    affiliation: "[Purdue University](https://www.purdue.edu/)"
+    url: https://engineering.purdue.edu/~zhu0/
+    confirmed: true
+    talk_title: ""
+    topic: 3D coding              # shown while there is no title
+    title_final: false
+    bio_final: false
+    bio: >-
+      Fengqing Maggie Zhu is an Associate Professor and the Associate Head for
+      External Engagement of the Elmore Family School of Electrical and Computer
+      Engineering at Purdue University. Zhu works on learned image and video
+      compression, including compression for machine vision and of AI models, on
+      adaptive learning systems and on application-driven visual analytics, and
+      chairs the [Multimedia Signal Processing Technical
+      Committee](https://signalprocessingsociety.org/community-involvement/multimedia-signal-processing) of the IEEE
+      Signal Processing Society.
+  - id: ivan-v-bajic
+    name: Ivan V. Bajić
+    affiliation: "[Simon Fraser University](https://www.sfu.ca/)"
+    url: https://www.sfu.ca/~ibajic/
+    confirmed: false              # written yes for in-person attendance pending
+    talk_title: ""
+    topic: coding for machines
+    title_final: false
+    bio_final: false
+    bio: >-
+      Ivan V. Bajić is a Professor of Engineering Science at Simon Fraser University,
+      working on signal processing and machine learning for image and video
+      processing, coding and communications, and on collaborative intelligence, in
+      particular efficient visual representations for human and machine perception.
+      Bajić chaired the [IEEE Multimedia Signal Processing Technical
+      Committee](https://signalprocessingsociety.org/community-involvement/multimedia-signal-processing) in 2022 and 2023.
+
+organizers:
+  - id: enzo-tartaglione
+    name: Enzo Tartaglione
+    affiliation: "[Télécom Paris](https://www.telecom-paris.fr/en), [Institut Polytechnique de Paris](https://www.ip-paris.fr/en)"
+    country: France
+    url: https://enzotarta.github.io/
+    role: Primary liaison with CVPR, program
+    bio: >-
+      Full Professor at Télécom Paris, Institut Polytechnique de Paris, and head of
+      the [Multimedia team](https://mm.telecom-paris.fr/). Works on learned image compression, compression of 3D
+      Gaussian splatting and neural fields, generative decoders at low bitrates, and
+      compression of deep models.
+  - id: anthony-trioux
+    name: Anthony Trioux
+    affiliation: "School of Telecommunications Engineering, [Xidian University](https://en.xidian.edu.cn/)"
+    country: China
+    url: https://a-trioux.github.io/
+    role: Secondary liaison with CVPR, speakers and panel
+    bio: >-
+      Associate Professor at Xidian University. Works on multimedia communication
+      and compression, 3D Gaussian splatting, avatar animation streams, generative
+      face video coding and visual quality assessment, and contributes to MPEG and
+      JVET standardization.
+  - id: giuseppe-valenzise
+    name: Giuseppe Valenzise
+    affiliation: "[CNRS](https://www.cnrs.fr/en), [CentraleSupélec](https://www.centralesupelec.fr/en), [Université Paris-Saclay](https://www.universite-paris-saclay.fr/en)"
+    country: France
+    url: https://l2s.centralesupelec.fr/u/valenzise-giuseppe/
+    role: Paper track chair
+    bio: >-
+      CNRS Senior Researcher at the [Laboratory of Signals and Systems
+      (L2S)](https://l2s.centralesupelec.fr/), Université Paris-Saclay. Works on conventional, learned and generative
+      compression, point clouds and 3D Gaussian splatting, visual quality assessment
+      and high dynamic range imaging. Editor-in-Chief of the [EURASIP Journal on
+      Image and Video Processing](https://link.springer.com/journal/13640).
+  - id: gabriele-spadaro
+    name: Gabriele Spadaro
+    affiliation: "[University of Turin](https://en.unito.it/)"
+    country: Italy
+    url: https://scholar.google.com/citations?user=9uugWy0AAAAJ
+    role: Logistics coordination, paper management, communication
+    bio: >-
+      Postdoctoral Researcher at the University of Turin. Works on learned visual
+      compression: variable-rate and adaptive image coding, point cloud and 3D
+      Gaussian splatting compression, and model and token pruning.
+
+# Program committee: add members once each has accepted in writing, one line
+# per member, with group set to coding or vision, for example:
+#   - {name: First Last, affiliation: University, group: coding}
+program_committee: []

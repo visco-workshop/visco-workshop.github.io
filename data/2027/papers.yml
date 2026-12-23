@@ -1,0 +1,10 @@
+# Accepted papers, filled in after the decisions. The Papers page appears as
+# soon as this list is not empty. One entry per paper:
+#   - track: archival            (or nonarchival)
+#     title: ...
+#     authors: [First Author, Second Author]
+#     url: https://...           (paper or OpenReview page)
+#     code: true                 (code, decoder and bitstreams released)
+#     oral: false
+
+papers: []

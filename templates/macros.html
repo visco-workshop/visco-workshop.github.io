@@ -20,9 +20,10 @@
   <thead><tr><th scope="col">{{ "日期" if zh else "Date" }}</th><th scope="col">{{ "事项" if zh else "Milestone" }}</th></tr></thead>
   <tbody>
 {% for item in ed.dates %}
-    <tr{% if item.deadline %} class="deadline"{% endif %}>
+{% set classes = [("deadline" if item.deadline else ""), ("past" if item.past else ""), ("tentative" if not item.final else "")] | select | join(" ") %}
+    <tr{% if classes %} class="{{ classes }}"{% endif %}>
       <td>{% if item.date %}<time datetime="{{ item.date.isoformat() }}">{{ zh_date(item.date) if zh else date_long(item.date) }}</time>{% else %}{{ ed.when_zh if zh else ed.when }}{% endif %}</td>
-      <td>{{ (item.get("label_zh") or item.label) if zh else item.label }}{% if item.time %} <span class="time">{{ item.time }}</span>{% endif %}{% if item.id == "workshop" and ed.start_time and ed.end_time %} <span class="time">{{ ("西雅图当地时间 " ~ ed.start_time ~ " 至 " ~ ed.end_time) if zh else (ed.start_time ~ " to " ~ ed.end_time ~ " " ~ ed.conference.city ~ " time") }}</span>{% endif %}</td>
+      <td>{{ (item.get("label_zh") or item.label) if zh else item.label }}{% if item.time %} <span class="time">{{ item.time }}</span>{% endif %}{% if item.id == "workshop" and ed.start_time and ed.end_time %} <span class="time">{{ ("西雅图当地时间 " ~ ed.start_time ~ " 至 " ~ ed.end_time) if zh else (ed.start_time ~ " to " ~ ed.end_time ~ " " ~ ed.conference.city ~ " time") }}</span>{% endif %}{% if not item.final %} <span class="tag">{{ "暂定" if zh else "tentative" }}</span>{% endif %}</td>
     </tr>
 {% endfor %}
   </tbody>
@@ -32,49 +33,75 @@
 
 {% macro aoe_note(zh=False) %}
 {% if zh %}
-<p class="note">AoE（Anywhere on Earth）即 UTC-12：截止时间以地球上最晚的时区为准。</p>
+<p class="note">AoE（<a href="https://www.ieee802.org/16/aoe.html" hreflang="en">Anywhere on Earth</a>）即 UTC-12：截止时间以地球上最晚的时区为准。</p>
 {% else %}
-<p class="note">AoE means anywhere on Earth (UTC-12): a deadline has passed once it is over everywhere on Earth.</p>
+<p class="note">AoE means <a href="https://www.ieee802.org/16/aoe.html">anywhere on Earth</a> (UTC-12): a deadline has passed once it is over everywhere on Earth.</p>
 {% endif %}
 {% endmacro %}
 
-{% macro person(p, level=3, bio=False, role=False, talk=False, anchor=False, href=None, zh=False) %}
-<article class="person"{% if anchor %} id="{{ p.id }}"{% endif %}>
+{% macro avatar(p, size) %}
 {% if p.photo %}
-  <img class="avatar" src="{{ url('img/people/' ~ p.photo) }}" alt="" width="64" height="64" loading="lazy">
+<img class="avatar" src="{{ url(p.photo) }}" alt="{{ p.name }}" width="{{ size }}" height="{{ size }}" loading="lazy" decoding="async">
 {% else %}
-  <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+<span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
 {% endif %}
-  <div>
+{% endmacro %}
+
+{% macro talk_line(p, zh=False) %}
+{% if p.talk_title %}
+<p class="talk"><span lang="en">{{ p.talk_title }}</span>{% if not p.title_final %} <span class="note">{{ "（暂定题目）" if zh else "(tentative title)" }}</span>{% endif %}</p>
+{% elif p.topic and not zh %}
+<p class="talk">Talk on {{ p.topic }} <span class="note">(title to be announced)</span></p>
+{% else %}
+<p class="talk"><span class="note">{{ "报告题目待定" if zh else "Talk title to be announced" }}</span></p>
+{% endif %}
+{% endmacro %}
+
+{# A person as a card in a grid (layout="card") or as a row with a biography (layout="row"). #}
+{% macro person(p, layout="card", level=3, bio=False, role=False, talk=False, anchor=False, href=None, zh=False) %}
+<article class="person {{ layout }}"{% if anchor %} id="{{ p.id }}"{% endif %}>
+  {{ avatar(p, 160 if layout == "card" else 120) }}
+  <div class="person-text">
 {% set target = href or p.url %}
-    <h{{ level }} class="person-name">{% if target %}<a href="{{ target }}" lang="en">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h{{ level }}>
-    <p class="affiliation" lang="en">{{ p.affiliation }}{% if p.get("country") %}, {{ p.country }}{% endif %}</p>
-{% if p.get("status") and p.status != "confirmed" %}
+    <h{{ level }} class="person-name">{% if target %}<a href="{{ target }}" lang="en">{{ p.name }}</a>{% else %}<span lang="en">{{ p.name }}</span>{% endif %}</h{{ level }}>
+    <p class="affiliation" lang="en">{{ inline(p.affiliation) }}{% if p.get("country") %}, {{ p.country }}{% endif %}</p>
+{% if p.get("confirmed") is sameas false %}
     <p class="status">{{ "待确认" if zh else "To be confirmed" }}</p>
 {% endif %}
 {% if role and p.role %}
     <p class="role">{{ p.role }}</p>
 {% endif %}
 {% if talk %}
-    <p class="talk">{% if p.talk_title %}<span lang="en">{{ p.talk_title }}</span>{% if p.talk_status != "confirmed" %} <span class="note">{{ "（暂定题目）" if zh else "(tentative title)" }}</span>{% endif %}{% else %}{{ "报告题目待定" if zh else "Talk title to be announced" }}{% endif %}</p>
+    {{ talk_line(p, zh) }}
 {% endif %}
 {% if bio and p.bio %}
-    <p class="bio">{{ p.bio }}</p>
+    <p class="bio">{{ inline(p.bio) }}</p>
 {% endif %}
   </div>
 </article>
 {% endmacro %}
 
-{% macro pillar_cards(ed, full=True) %}
-<div class="cards">
+{% macro topic_icon(id) %}
+{% if id == "3d" %}
+<svg class="topic-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M24 5 40 14v20L24 43 8 34V14z M24 24 40 14 M24 24 8 14 M24 24v19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="24" cy="15" rx="7" ry="3" transform="rotate(-8 24 15)" fill="currentColor" opacity=".45"/><ellipse cx="15.5" cy="27" rx="3" ry="6.5" transform="rotate(-28 15.5 27)" fill="currentColor" opacity=".7"/><ellipse cx="32.5" cy="27" rx="3" ry="6.5" transform="rotate(28 32.5 27)" fill="currentColor"/></svg>
+{% elif id == "generative" %}
+<svg class="topic-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="9" width="38" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><g fill="currentColor"><circle cx="11" cy="16" r="1.6"/><circle cx="16" cy="21" r="1.3"/><circle cx="11" cy="26" r="1.4"/><circle cx="17" cy="30" r="1.2"/><circle cx="12" cy="33" r="1.1"/><circle cx="19" cy="15" r="1"/></g><path d="M22 34l7-11 4 6 3-4 5 9z" fill="currentColor"/><circle cx="35" cy="16" r="3" fill="currentColor" opacity=".6"/></svg>
+{% else %}
+<svg class="topic-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 15V8h7M34 8h7v7M41 33v7h-7M14 40H7v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 24c3-5 7-7.5 11-7.5S32 19 35 24c-3 5-7 7.5-11 7.5S16 29 13 24z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="24" cy="24" r="3.6" fill="currentColor"/></svg>
+{% endif %}
+{% endmacro %}
+
+{% macro pillar_cards(ed, full=True, link=False) %}
+<div class="cards topics">
 {% for pillar in ed.pillars %}
-  <article class="card" id="topic-{{ pillar.id }}">
-    <h3>{{ pillar.name }}</h3>
+  <article class="card topic topic-{{ pillar.id }}" id="topic-{{ pillar.id }}">
+    {{ topic_icon(pillar.id) }}
+    <h3>{% if link %}<a href="{{ url(ed.year ~ '/call-for-papers/#topic-' ~ pillar.id) }}">{{ pillar.name }}</a>{% else %}{{ pillar.name }}{% endif %}</h3>
     <p class="card-lead">{{ pillar.short }}</p>
 {% if full %}
     <ul>
 {% for topic in pillar.topics %}
-      <li>{{ topic }}</li>
+      <li>{{ inline(topic) }}</li>
 {% endfor %}
     </ul>
 {% endif %}

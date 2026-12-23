@@ -2,30 +2,39 @@
 {% import "macros.html" as m with context %}
 {% block main %}
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <p class="eyebrow">{{ ed.conference.name }} Workshop</p>
-      <h1><span class="h1-acronym">VisCo {{ ed.year }}<span class="visually-hidden">:</span></span> {{ ed.title }}</h1>
-      <p class="lead">{{ ed.abstract }}</p>
-      {{ m.facts(ed) }}
-      <p class="actions">
-        <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}">Call for papers</a>
-{% if ed.links.openreview %}
-        <a class="button" href="{{ ed.links.openreview }}">Submit on OpenReview</a>
+{% if hero %}
+  <picture class="hero-art">
+    <source type="image/webp" srcset="{{ url(hero.webp) }} 1200w, {{ url(hero.webp2x) }} 2400w" sizes="100vw">
+    <img src="{{ url(hero.jpg) }}" alt="" width="1200" height="600" fetchpriority="high" decoding="async">
+  </picture>
 {% endif %}
-        <a class="button" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">Add the deadlines to your calendar</a>
-      </p>
-    </div>
-    <div class="hero-art">{{ motif_svg }}</div>
+  <div class="wrap hero-inner">
+    <p class="eyebrow">{{ ed.conference.name }} Workshop, {{ ed.conference.city }}</p>
+    <h1 class="hero-title"><span class="wordmark">VisCo {{ ed.year }}</span><span class="visually-hidden">:</span> <span class="hero-sub">{{ ed.title }}</span></h1>
+    <p class="lead">{{ inline(ed.tagline) }}</p>
+    <dl class="hero-facts">
+      <div><dt>When</dt><dd>{{ ed.when }}{% if ed.start_time and ed.end_time %}, {{ ed.start_time }} to {{ ed.end_time }}{% endif %}{% if not ed.day %}<span class="fact-note">CVPR assigns the day</span>{% endif %}</dd></div>
+      <div><dt>Where</dt><dd>{{ ed.conference.city }}, {{ ed.conference.region }}<span class="fact-note">{% if ed.room %}{{ ed.room }}, {% endif %}{{ ed.conference.name }}, {{ ed.format | lower }}</span></dd></div>
+{% if ed.next_deadline %}
+      <div class="fact-deadline"><dt>Next deadline</dt><dd>{{ date_short(ed.next_deadline.date) }}<span class="fact-note">{{ ed.next_deadline.label }}{% if not ed.next_deadline.final %}, tentative{% endif %}</span></dd></div>
+{% endif %}
+    </dl>
+    <p class="actions">
+      <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}">Call for papers</a>
+{% if ed.links.openreview %}
+      <a class="button" href="{{ ed.links.openreview }}">Submit on OpenReview</a>
+{% endif %}
+      <a class="button ghost" href="{{ url(ed.year ~ '/visco-' ~ ed.year ~ '-dates.ics') }}">Add the deadlines to your calendar</a>
+    </p>
   </div>
 </section>
 
 {% if ed.news %}
-<section class="section" id="news">
-  <div class="wrap narrow">
-    <h2>News</h2>
+<section class="news-strip" id="news" aria-labelledby="news-title">
+  <div class="wrap">
+    <h2 id="news-title" class="news-title">News</h2>
     <ul class="news">
-{% for item in ed.news | sort(attribute="date", reverse=True) %}
+{% for item in (ed.news | sort(attribute="date", reverse=True))[:4] %}
       <li><time datetime="{{ item.date.isoformat() }}">{{ date_short(item.date) }}</time> <span>{{ inline(item.text) }}</span></li>
 {% endfor %}
     </ul>
@@ -33,11 +42,33 @@
 </section>
 {% endif %}
 
-<section class="section" id="topics">
+<section class="section" id="about">
+  <div class="wrap about-grid">
+    <div>
+      <h2>About the workshop</h2>
+      <p class="about-text">{{ inline(ed.abstract) }}</p>
+      <p>Across the three topics: {{ inline(ed.cross_cutting | map("lowerfirst") | join("; ")) }}.</p>
+    </div>
+{% set years = reading.counts | dictsort %}
+{% set top = reading.counts.values() | max %}
+    <aside class="stat-card" aria-labelledby="why-title">
+      <h2 id="why-title" class="stat-title">Why a coding workshop at CVPR</h2>
+      <p class="stat-lead">Papers on visual coding in the CVPR main track</p>
+      <ul class="bars">
+{% for year, n in years %}
+        <li><span class="bar-year">{{ year }}</span><span class="bar" style="width: {{ (100 * n / top) | round(1) }}%"><span class="bar-value">{{ n }}</span></span></li>
+{% endfor %}
+      </ul>
+      <p class="stat-note">Out of {% for year, n in years %}{{ "{:,}".format(reading.accepted[year]) }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} accepted papers, counted from the <a href="https://openaccess.thecvf.com/menu">CVF open access</a> lists. No CVPR workshop of those years was dedicated to visual coding, and the coding community, with its codec engineers, standardization experts and information theorists, rarely attends CVPR. The <a href="{{ url(ed.year ~ '/reading-list/') }}">reading list</a> collects these papers.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="section tint" id="topics">
   <div class="wrap">
     <h2>Three topics</h2>
-    {{ m.pillar_cards(ed) }}
-    <p>Across the three topics: {{ ed.cross_cutting | map("lowerfirst") | join("; ") }}. The <a href="{{ url(ed.year ~ '/call-for-papers/') }}">call for papers</a> gives the two tracks and the reporting rules.</p>
+    {{ m.pillar_cards(ed, link=True) }}
+    <p class="more">The <a href="{{ url(ed.year ~ '/call-for-papers/') }}">call for papers</a> gives the two tracks and the reporting rules.</p>
   </div>
 </section>
 
@@ -49,23 +80,19 @@
   </div>
 </section>
 
-<section class="section" id="speakers">
+<section class="section tint" id="speakers">
   <div class="wrap">
     <h2>Keynote speakers</h2>
-    <div class="people">
+    <div class="people speakers">
 {% for s in ed.speakers %}
       {{ m.person(s, talk=True, href=url(ed.year ~ '/program/#' ~ s.id)) }}
 {% endfor %}
     </div>
-    <p class="more">The program closes with a panel: <a href="{{ url(ed.year ~ '/program/#panel') }}">{{ ed.panel.title }}</a></p>
-  </div>
-</section>
-
-<section class="section" id="why">
-  <div class="wrap narrow">
-    <h2>Why a coding workshop at CVPR</h2>
-{% set years = reading.counts | dictsort %}
-    <p>The CVPR main track accepted {% for year, n in years %}{{ n }}{% if loop.first %} papers on visual coding{% endif %} in {{ year }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %}, out of {% for year, n in years %}{{ "{:,}".format(reading.accepted[year]) }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} papers in all. No CVPR workshop of those years was dedicated to visual coding, and the coding community, with its codec engineers, standardization experts and information theorists, rarely attends CVPR. The <a href="{{ url(ed.year ~ '/reading-list/') }}">reading list</a> collects these papers.</p>
+    <div class="panel-callout">
+      <p class="panel-kind">Panel</p>
+      <p class="panel-title"><a href="{{ url(ed.year ~ '/program/#panel') }}">{{ ed.panel.title }}</a></p>
+      <p>{{ inline(ed.panel.description) }}</p>
+    </div>
   </div>
 </section>
 
@@ -85,4 +112,31 @@
 {% endif %}
   </div>
 </section>
+
+{% if ed.open_tracks %}
+<section class="cta-band" aria-labelledby="cta-title">
+  <div class="wrap cta-grid">
+    <div>
+      <h2 id="cta-title">Submit to VisCo {{ ed.year }}</h2>
+{% if ed.open_tracks | length == ed.tracks | length %}
+      <p>Full papers for the {{ ed.conference.name }} workshop proceedings, or extended abstracts and papers accepted elsewhere for a poster.</p>
+{% else %}
+      <p>{{ ed.open_tracks[0].name }}: {{ ed.open_tracks[0].summary | lowerfirst }}</p>
+{% endif %}
+    </div>
+    <ul class="cta-tracks">
+{% for track in ed.open_tracks %}
+{% set d = ed.date_by_id[track.deadline] %}
+      <li><span class="cta-track">{{ track.name }}</span><span class="cta-date">{{ date_short(d.date) }}{% if not d.final %} <span class="tag">tentative</span>{% endif %}</span></li>
+{% endfor %}
+    </ul>
+    <p class="actions">
+      <a class="button primary" href="{{ url(ed.year ~ '/call-for-papers/') }}">Read the call for papers</a>
+{% if ed.links.openreview %}
+      <a class="button" href="{{ ed.links.openreview }}">Submit on OpenReview</a>
+{% endif %}
+    </p>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

@@ -6,8 +6,9 @@
     python build.py --external   also check that external links answer
     python build.py --indexnow   send every page to IndexNow (run after a deployment)
 
-Settings are in site.yml, content in data/, page templates in templates/, and
-files copied as they are (style sheet, icons, images) in static/.
+Settings are in site.yml, the content of each edition in data/<year>/,
+headshots in photos/, page templates in templates/, and files copied as they
+are (style sheet, icons, images) in static/.
 """
 
 import argparse
@@ -15,11 +16,12 @@ import datetime as dt
 import functools
 import http.server
 import json
-import math
 import re
 import shutil
+import subprocess
 import sys
 import textwrap
+import time
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -35,7 +37,6 @@ from markupsafe import Markup, escape
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "_site"
 
-BRAND = "#0a6672"
 MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -114,6 +115,11 @@ def make_plain(base):
     return plain
 
 
+def unlink(text):
+    """Keep only the label of each [label](target) link."""
+    return LINK.sub(lambda m: m.group(1), text or "")
+
+
 def load_yaml(path):
     with open(path, encoding="utf-8") as fh:
         return yaml.safe_load(fh) or {}
@@ -124,60 +130,24 @@ def json_ld(data):
     return Markup(text.replace("</", "<\\/"))
 
 
-def block_svg(values, cell, gap, radius, label=None, css_class=None):
-    """A grid of squares whose opacities follow values; a zero draws an outline.
-
-    It is the visual mark of VisCo: a block of transform coefficients whose
-    energy falls off away from the top left corner, as in a quantized DCT block.
-    """
-    n = len(values)
-    size = n * cell + (n - 1) * gap
-    attrs = f'viewBox="0 0 {size} {size}" width="{size}" height="{size}"'
-    if css_class:
-        attrs += f' class="{css_class}"'
-    if label:
-        attrs += f' role="img" aria-label="{escape(label)}"'
-    else:
-        attrs += ' aria-hidden="true" focusable="false"'
-    rects = []
-    for y, row in enumerate(values):
-        for x, v in enumerate(row):
-            px, py = x * (cell + gap), y * (cell + gap)
-            if v <= 0:
-                rects.append(f'<rect x="{px + 0.5}" y="{py + 0.5}" width="{cell - 1}" '
-                             f'height="{cell - 1}" rx="{radius}" fill="none" '
-                             f'stroke="{BRAND}" stroke-opacity="0.3"/>')
-            else:
-                rects.append(f'<rect x="{px}" y="{py}" width="{cell}" height="{cell}" '
-                             f'rx="{radius}" fill="{BRAND}" fill-opacity="{v:.2f}"/>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" {attrs}>{"".join(rects)}</svg>'
-
-
-def logo_values():
-    steps = [1.0, 0.78, 0.58, 0.42, 0.3, 0.2, 0.14]
-    return [[steps[x + y] for x in range(4)] for y in range(4)]
-
-
-def motif_values(n=8):
-    rows = []
-    for y in range(n):
-        row = []
-        for x in range(n):
-            energy = math.exp(-(x + y) / 2.4) * (0.85 + 0.15 * math.cos(1.3 * x - 0.7 * y))
-            row.append(round(energy * 5) / 5)
-        rows.append(row)
-    return rows
+LOGO_COLORS = ["#ffc07a", "#f6915f", "#e0607a", "#b14f8c", "#7a4a9a", "#4a4a9e", "#2c3d8f"]
 
 
 def logo_svg(css_class="brand-mark"):
-    return block_svg(logo_values(), cell=7, gap=1, radius=1.2, css_class=css_class)
+    """The VisCo mark: a 4 x 4 block of transform coefficients, warmest at the
+    lowest frequency (top left), in the colors of the dusk in the hero image."""
+    cell, gap = 7, 1
+    size = 4 * cell + 3 * gap
+    rects = "".join(
+        f'<rect x="{x * (cell + gap)}" y="{y * (cell + gap)}" width="{cell}" height="{cell}" '
+        f'rx="1.2" fill="{LOGO_COLORS[x + y]}"/>'
+        for y in range(4) for x in range(4))
+    attrs = f' class="{css_class}"' if css_class else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" width="{size}" '
+            f'height="{size}"{attrs} aria-hidden="true" focusable="false">{rects}</svg>')
 
 
-def motif_svg():
-    return block_svg(motif_values(), cell=26, gap=4, radius=3, css_class="motif")
-
-
-def prepare_edition(ed):
+def prepare_edition(ed, site, today):
     conf = ed["conference"]
     first, second = conf["workshop_days"]
     if ed.get("day"):
@@ -192,44 +162,72 @@ def prepare_edition(ed):
         item.setdefault("time", "")
         item.setdefault("deadline", False)
         item.setdefault("final", True)
+        item["past"] = bool(item["date"]) and item["date"] < today
     ed["date_by_id"] = {item["id"]: item for item in ed["dates"]}
+    upcoming = [d for d in ed["dates"] if d["deadline"] and d["date"] and not d["past"]]
+    ed["next_deadline"] = min(upcoming, key=lambda d: d["date"]) if upcoming else None
+    ed["open_tracks"] = [t for t in ed["tracks"] if not ed["date_by_id"][t["deadline"]]["past"]]
     for person in ed["speakers"]:
-        for key in ("photo", "url", "place", "talk_title", "bio"):
+        for key in ("url", "talk_title", "topic", "bio"):
             person.setdefault(key, "")
-        person.setdefault("status", "tentative")
-        person.setdefault("talk_status", "tentative")
-        person.setdefault("bio_status", "draft")
-        person["confirmed"] = person["status"] == "confirmed"
+        for key in ("confirmed", "title_final", "bio_final"):
+            person[key] = bool(person.get(key, False))
     ed["speaker_by_id"] = {s["id"]: s for s in ed["speakers"]}
     for person in ed["organizers"]:
-        for key in ("photo", "url", "bio", "role", "country"):
+        for key in ("url", "bio", "role", "country"):
             person.setdefault(key, "")
+    for person in ed["speakers"] + ed["organizers"]:
+        person["photo"] = f"img/people/{person['id']}.jpg" if person["id"] in site["photos"] else ""
     for item in ed["schedule"]:
         for key in ("title", "by", "note", "speaker"):
             item.setdefault(key, "")
         item.setdefault("kind", "session")
     ed["panel"].setdefault("guests", [])
+    ed["panel"].setdefault("questions_form", "")
     ed["links"].setdefault("reviewer_form", "")
     ed.setdefault("reviewing", {})
     ed["reviewing"].setdefault("final", True)
     ed["reviewing"].setdefault("windows", [])
-    ed["panel"].setdefault("questions_form", "")
     for key in ("news", "papers", "program_committee", "sponsors", "supporters"):
         ed[key] = ed.get(key) or []
     ed["supporters_shown"] = [s for s in ed["supporters"] if s.get("confirmed")]
     ed["page_slugs"] = [p["slug"] for p in ed["pages"]
                         if not p.get("only_if") or ed.get(p["only_if"])]
+    ed["current"] = ed["year"] == site["current_edition"]
+    ed["home_path"] = "" if ed["current"] else f"{ed['year']}/"
+
+
+PHOTO_TYPES = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def merge_folder(folder):
+    """Read every .yml file of an edition folder into one dictionary."""
+    data, origin = {}, {}
+    for path in sorted(folder.glob("*.yml")):
+        for key, value in load_yaml(path).items():
+            if key in data:
+                raise SystemExit(f"error: {key} is defined in both {origin[key]} and {path.name} "
+                                 f"in {folder.relative_to(ROOT)}")
+            data[key], origin[key] = value, path.name
+    return data
 
 
 def load_content():
     site = load_yaml(ROOT / "site.yml")
     site["base_url"] = site["base_url"].rstrip("/")
     site["root_path"] = urllib.parse.urlsplit(site["base_url"]).path.rstrip("/") + "/"
+    folder = ROOT / "photos"
+    site["photos"] = {p.stem: p for p in sorted(folder.iterdir())
+                      if p.suffix.lower() in PHOTO_TYPES} if folder.is_dir() else {}
+    # Deadlines are anywhere on Earth: a date has passed once it is over at UTC-12.
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=-12))).date()
     editions = {}
-    for path in sorted((ROOT / "data").glob("[0-9][0-9][0-9][0-9].yml")):
-        ed = load_yaml(path)
-        prepare_edition(ed)
+    for folder in sorted(p for p in (ROOT / "data").iterdir() if p.is_dir() and re.fullmatch(r"\d{4}", p.name)):
+        ed = merge_folder(folder)
+        prepare_edition(ed, site, today)
         editions[ed["year"]] = ed
+    if site["current_edition"] not in editions:
+        raise SystemExit(f"error: current_edition {site['current_edition']} has no folder in data/")
     resources = load_yaml(ROOT / "data" / "resources.yml")
     reading = load_yaml(ROOT / "data" / "reading_list.yml")
     counts = {}
@@ -242,72 +240,83 @@ def load_content():
 
 
 def collect_pages(site, editions):
-    pages = [{
-        "path": "", "template": "home.html", "lang": "en", "slug": None,
-        "edition": site["current_edition"], "title": site["home"]["title"],
-        "description": site["home"]["description"], "nav": None,
-    }]
+    """The pages to build. The overview of the current edition is the home page;
+    its copy under /<year>/ points search engines to the home page."""
+    pages = []
     for year, ed in editions.items():
         for spec in ed["pages"]:
             if spec["slug"] not in ed["page_slugs"]:
                 continue
-            path = f"{year}/" + (f"{spec['slug']}/" if spec["slug"] else "")
-            pages.append({
-                "path": path, "template": f"{year}/{spec['template']}",
-                "lang": spec.get("lang", "en"), "slug": spec["slug"], "edition": year,
-                "title": spec["title"], "description": spec["description"],
-                "nav": spec.get("nav"),
-            })
+            page = {"template": f"{year}/{spec['template']}", "lang": spec.get("lang", "en"),
+                    "slug": spec["slug"], "edition": year, "title": spec["title"],
+                    "description": spec["description"], "nav": spec.get("nav"), "copy_of": None}
+            page["noindex"] = not site.get("indexing") or (
+                page["lang"] == "zh-Hans" and not ed.get("zh_reviewed"))
+            if spec["slug"] == "":
+                pages.append({**page, "path": ed["home_path"], "nav_path": ed["home_path"]})
+                if ed["current"]:
+                    pages.append({**page, "path": f"{year}/", "copy_of": "", "nav_path": ""})
+            else:
+                path = f"{year}/{spec['slug']}/"
+                pages.append({**page, "path": path, "nav_path": path})
+    pages.sort(key=lambda p: p["path"] != "")
+    for page in pages:
+        page["listed"] = not page["noindex"] and page["copy_of"] is None
     return pages
 
 
 def open_items(site, editions):
-    """Things to settle before or soon after the launch: (blocking, text)."""
+    """Things still to settle, printed at the end of each build."""
     items = []
     if not site.get("contact_email"):
-        items.append((True, "contact_email is empty in site.yml"))
+        items.append("contact_email is empty in site.yml")
     if "github.io" in site["base_url"]:
-        items.append((False, f"base_url is {site['base_url']}; change it if the series gets its own domain"))
+        items.append(f"base_url is {site['base_url']}; change it if the series gets its own domain")
     if site["root_path"] != "/":
-        items.append((False, f"base_url has a path ({site['root_path']}): crawlers read robots.txt only at the "
-                             "root of a host, so submit sitemap.xml in Search Console and Bing by hand"))
+        items.append(f"base_url has a path ({site['root_path']}): crawlers read robots.txt only at the "
+                     "root of a host, so submit sitemap.xml in Search Console and Bing by hand")
     for year, ed in editions.items():
         if not ed["links"].get("openreview"):
-            items.append((False, f"{year}: no OpenReview link yet (links.openreview)"))
+            items.append(f"{year}: no OpenReview link yet (links.openreview in edition.yml)")
         for item in ed["dates"]:
             if not item["final"]:
-                items.append((True, f"{year}: date not final: {item['label']}"))
+                items.append(f"{year}: shown as tentative: {item['label']} (dates.yml)")
         for person in ed["speakers"]:
             if not person["confirmed"]:
-                items.append((False, f"{year}: {person['name']} is shown as to be confirmed"))
-            if person["bio_status"] != "final":
-                items.append((False, f"{year}: draft biography for {person['name']}"))
-            if person["talk_status"] != "confirmed":
-                items.append((False, f"{year}: talk title of {person['name']} not confirmed"))
+                items.append(f"{year}: {person['name']} is shown as to be confirmed")
+            if not person["bio_final"]:
+                items.append(f"{year}: draft biography for {person['name']}")
+            if not person["talk_title"]:
+                items.append(f"{year}: no talk title for {person['name']}")
+            elif not person["title_final"]:
+                items.append(f"{year}: talk title of {person['name']} is tentative")
+        for person in ed["speakers"] + ed["organizers"]:
+            if not person["photo"]:
+                items.append(f"{year}: no photo for {person['name']} (photos/{person['id']}.jpg)")
         if "reviewers" in ed["page_slugs"]:
             if not ed["links"]["reviewer_form"]:
-                items.append((False, f"{year}: no reviewer form yet (links.reviewer_form)"))
+                items.append(f"{year}: no reviewer form yet (links.reviewer_form in edition.yml)")
             if not ed["reviewing"]["final"]:
-                items.append((True, f"{year}: review windows not final (reviewing.final)"))
+                items.append(f"{year}: review windows shown as tentative (reviewing.final in call.yml)")
         if not ed["panel"]["guests"]:
-            items.append((False, f"{year}: vision-side panelist not announced"))
+            items.append(f"{year}: vision-side panelist not announced")
         if not ed["program_committee"]:
-            items.append((False, f"{year}: program committee not listed"))
+            items.append(f"{year}: program committee not listed")
         for supporter in ed["supporters"]:
             if not supporter.get("confirmed"):
-                items.append((False, f"{year}: hidden until confirmed in writing: {supporter['name']}"))
+                items.append(f"{year}: hidden until confirmed in writing: {supporter['name']}")
         if not ed["special_issue"].get("announce"):
-            items.append((False, f"{year}: special issue not announced (special_issue.announce)"))
+            items.append(f"{year}: special issue not announced (special_issue.announce)")
         if "zh" in ed["page_slugs"] and not ed.get("zh_reviewed"):
-            items.append((True, f"{year}: Chinese page not yet proofread (zh_reviewed)"))
+            items.append(f"{year}: Chinese page not yet proofread, so it carries noindex (zh_reviewed)")
         if not ed.get("day"):
-            items.append((False, f"{year}: workshop day not assigned, so the Event structured data is left out"))
+            items.append(f"{year}: workshop day not assigned, so the Event structured data is left out")
         elif "tentative" in ed.get("schedule_note", "").lower():
-            items.append((False, f"{year}: day assigned but schedule_note still calls the times tentative"))
+            items.append(f"{year}: day assigned but schedule_note still calls the times tentative")
     if not any((site.get("verification") or {}).values()):
-        items.append((False, "no search engine verification code set (site.yml, verification)"))
+        items.append("no search engine verification code set (site.yml, verification)")
     if not site.get("indexnow_key"):
-        items.append((False, "no IndexNow key set (site.yml, indexnow_key)"))
+        items.append("no IndexNow key set (site.yml, indexnow_key)")
     return items
 
 
@@ -327,11 +336,11 @@ def reviewing_problems(editions):
     return problems
 
 
-def place(ed):
+def place(ed, room=True):
     conf = ed["conference"]
     return {
         "@type": "Place",
-        "name": ", ".join(x for x in (ed.get("room"), conf["name"], conf["city"]) if x),
+        "name": ", ".join(x for x in (ed.get("room") if room else None, conf["name"], conf["city"]) if x),
         "address": {"@type": "PostalAddress", "addressLocality": conf["city"],
                     "addressRegion": conf["region"], "addressCountry": conf["country_code"]},
     }
@@ -349,32 +358,35 @@ def event_ld(site, ed, image):
         "@context": "https://schema.org",
         "@type": "Event",
         "name": f"{ed['acronym']} {ed['year']}: {ed['title']}",
-        "description": ed["abstract"],
+        "description": unlink(ed["abstract"]),
         "startDate": start,
         "endDate": end,
         "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": place(ed),
         "image": [image],
-        "url": f"{site['base_url']}/{ed['year']}/",
+        "url": f"{site['base_url']}/{ed['home_path']}",
         "inLanguage": "en",
         "organizer": [{"@type": "Person", "name": o["name"], "url": o["url"]}
                       for o in ed["organizers"]],
         "performer": [{"@type": "Person", "name": s["name"],
-                       "affiliation": {"@type": "Organization", "name": s["affiliation"]}}
+                       "affiliation": {"@type": "Organization", "name": unlink(s["affiliation"])}}
                       for s in ed["speakers"] if s["confirmed"]],
         "superEvent": {
             "@type": "Event", "name": conf["full_name"], "url": conf["url"],
             "startDate": conf["workshop_days"][0].isoformat(),
             "endDate": conf["main_conference"][1].isoformat(),
-            "location": place(ed),
+            "location": place(ed, room=False),
         },
     }
 
 
 def breadcrumb_ld(site, ed, page):
     base = site["base_url"]
-    trail = [("VisCo", f"{base}/"), (f"VisCo {ed['year']}", f"{base}/{ed['year']}/")]
+    if ed["current"]:
+        trail = [(f"VisCo {ed['year']}", f"{base}/")]
+    else:
+        trail = [("VisCo", f"{base}/"), (f"VisCo {ed['year']}", f"{base}/{ed['year']}/")]
     if page["slug"]:
         trail.append((page["nav"] or page["title"], f"{base}/{page['path']}"))
     return {
@@ -386,13 +398,11 @@ def breadcrumb_ld(site, ed, page):
 
 
 def faq_ld(ed):
-    def plain(text):
-        return LINK.sub(lambda m: m.group(1), text)
     return {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "mainEntity": [{"@type": "Question", "name": item["q"],
-                        "acceptedAnswer": {"@type": "Answer", "text": plain(item["a"])}}
+                        "acceptedAnswer": {"@type": "Answer", "text": unlink(item["a"])}}
                        for item in ed["faq"]],
     }
 
@@ -404,7 +414,7 @@ def website_ld(site):
         "name": "VisCo",
         "alternateName": "Visual Coding for 3D, Perception, and Machines",
         "url": f"{site['base_url']}/",
-        "description": site["home"]["description"],
+        "description": " ".join(site["description"].split()),
         "inLanguage": "en",
     }
 
@@ -444,7 +454,20 @@ def make_date_helpers(ed):
         "date_short": lambda x: date_short(resolve(x)),
         "day_month": lambda x: day_month(resolve(x)),
         "zh_date": lambda x: zh_date(resolve(x)),
+        # " (tentative)", or "暂定" with zh=True, while the date is not final
+        "tentative": lambda x, zh=False: "" if ed["date_by_id"][x]["final"] else ("暂定" if zh else " (tentative)"),
     }
+
+
+def git_date(*paths):
+    """Date of the last commit that touched the given paths, or None outside git."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", *paths], cwd=ROOT,
+                             capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    value = out.stdout.strip()
+    return dt.date.fromisoformat(value) if out.returncode == 0 and value else None
 
 
 def page_context(site, editions, page, pages, resources, reading, prefix):
@@ -452,20 +475,23 @@ def page_context(site, editions, page, pages, resources, reading, prefix):
     url = make_url(prefix)
     helpers = make_date_helpers(ed)
     base = site["base_url"]
-    image_file = f"img/og-{ed['year']}.png"
+    image_file = f"img/og-{ed['year']}.jpg"
     image = f"{base}/{image_file}" if (ROOT / "static" / image_file).exists() else ""
+    hero = f"img/hero-{ed['year']}"
     nav = []
     for spec in ed["pages"]:
         if spec.get("nav") and spec["slug"] in ed["page_slugs"]:
-            path = f"{ed['year']}/" + (f"{spec['slug']}/" if spec["slug"] else "")
+            path = ed["home_path"] if spec["slug"] == "" else f"{ed['year']}/{spec['slug']}/"
             nav.append({"path": path, "label": spec["nav"], "lang": spec.get("lang")})
+    updated = site["updated"]
     return {
         "site": site, "ed": ed, "editions": editions, "page": page, "pages": pages,
         "nav": nav, "url": url, "inline": make_inline(url), "image": image,
+        "hero": {"jpg": f"{hero}-1200.jpg", "webp": f"{hero}-1200.webp", "webp2x": f"{hero}-2400.webp"}
+        if (ROOT / "static" / f"{hero}-1200.jpg").exists() else None,
         "resources": resources, "reading": reading, "t": UI[page["lang"]],
-        "logo_svg": Markup(logo_svg()), "motif_svg": Markup(motif_svg()),
-        "build_date": (zh_day if page["lang"] == "zh-Hans" else date_short)(
-            dt.datetime.now(dt.timezone.utc).date()),
+        "logo_svg": Markup(logo_svg()),
+        "build_date": (zh_day if page["lang"] == "zh-Hans" else date_short)(updated),
         "initials": initials, "slugify": slugify,
         "verification": [(name, code) for name, code in (
             ("google-site-verification", site["verification"].get("google")),
@@ -488,21 +514,21 @@ def build_pages(env, site, editions, pages, resources, reading):
         ed = ctx["ed"]
         page["title"] = render_text(env, page["title"], ctx)
         page["description"] = render_text(env, page["description"], ctx)
-        page["canonical"] = f"{base}/{page['path']}"
-        page["noindex"] = not site.get("launched")
+        page["canonical"] = f"{base}/{page['path'] if page['copy_of'] is None else page['copy_of']}"
         page["image"] = ctx["image"]
         page["image_alt"] = f"VisCo {ed['year']}: {ed['title']}, {ed['conference']['name']} workshop"
         page["alternates"] = []
-        if page["slug"] in ("", "zh") and "zh" in ed["page_slugs"]:
-            en = f"{base}/{ed['year']}/"
-            zh = f"{base}/{ed['year']}/zh/"
+        zh_page = next((p for p in pages if p["edition"] == ed["year"] and p["slug"] == "zh"), None)
+        if page["slug"] in ("", "zh") and zh_page and zh_page["listed"]:
+            en = f"{base}/{ed['home_path']}"
+            zh = f"{base}/{zh_page['path']}"
             page["alternates"] = [{"hreflang": "en", "href": en},
                                   {"hreflang": "zh-Hans", "href": zh},
                                   {"hreflang": "x-default", "href": en}]
         ld = []
-        if page["slug"] is None:
-            ld.append(website_ld(site))
-        elif page["slug"] == "":
+        if page["slug"] == "":
+            if page["path"] == "":
+                ld.append(website_ld(site))
             event = event_ld(site, ed, ctx["image"])
             if event:
                 ld.append(event)
@@ -556,6 +582,8 @@ def calendar(site, ed):
         summary = f"VisCo {ed['year']}: {item['label']}"
         if item["time"]:
             summary += f" ({item['time']})"
+        if not item["final"]:
+            summary += ", tentative"
         timed = item["id"] == "workshop" and ed.get("start_time") and ed.get("end_time")
         if timed:
             offset = conf["timezone_offset"]
@@ -566,7 +594,8 @@ def calendar(site, ed):
                     f"DTEND;VALUE=DATE:{day + dt.timedelta(days=1):%Y%m%d}"]
         link = program if item["id"] == "workshop" else cfp
         lines += ["BEGIN:VEVENT", f"UID:visco-{ed['year']}-{item['id']}@{host}",
-                  f"DTSTAMP:{stamp}", *span, f"SUMMARY:{ics_escape(summary)}"]
+                  f"DTSTAMP:{stamp}", *span, f"SUMMARY:{ics_escape(summary)}",
+                  "STATUS:CONFIRMED" if item["final"] else "STATUS:TENTATIVE"]
         if item["id"] == "workshop":
             place_name = ", ".join(x for x in (ed.get("room"), conf["name"], conf["city"]) if x)
             lines.append(f"LOCATION:{ics_escape(place_name)}")
@@ -580,10 +609,46 @@ def calendar(site, ed):
     return "\r\n".join(ics_fold(line) for line in lines) + "\r\n"
 
 
+def make_portraits(site, editions):
+    """Crop each photo in photos/ to a square around the face, into img/people/."""
+    if not site["photos"]:
+        return []
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        raise SystemExit("error: photos/ needs Pillow: pip install -r requirements.txt")
+    focus = {}
+    for ed in editions.values():
+        for person in ed["speakers"] + ed["organizers"]:
+            focus[person["id"]] = float(person.get("photo_focus", 0.42))
+    target = OUT / "img" / "people"
+    target.mkdir(parents=True, exist_ok=True)
+    notes = []
+    for pid, path in site["photos"].items():
+        if pid not in focus:
+            notes.append(f"photos/{path.name} matches no speaker or organizer id")
+            continue
+        with Image.open(path) as source:
+            im = ImageOps.exif_transpose(source)
+            if im.mode in ("P", "LA", "RGBA"):
+                im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im.convert("RGBA"))
+            im = im.convert("RGB")
+        w, h = im.size
+        side = min(w, h)
+        left = int(min(max(w / 2 - side / 2, 0), w - side))
+        top = int(min(max(focus[pid] * h - side / 2, 0), h - side))
+        if side < 240:
+            notes.append(f"photos/{path.name} is small ({side} pixels); 400 or more looks sharper")
+        square = im.crop((left, top, left + side, top + side)).resize((320, 320), Image.LANCZOS)
+        square.save(target / f"{pid}.jpg", quality=84, optimize=True, progressive=True)
+    return notes
+
+
 def build(site, editions, pages, resources, reading):
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT)
+    notes = make_portraits(site, editions)
     env = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
         autoescape=select_autoescape(["html", "xml"]),
@@ -591,12 +656,12 @@ def build(site, editions, pages, resources, reading):
         keep_trailing_newline=True,
     )
     env.filters.update(lowerfirst=lowerfirst, upperfirst=upperfirst, bullet=bullet,
-                       plain=make_plain(site["base_url"]))
+                       plain=make_plain(site["base_url"]), unlink=unlink)
     build_pages(env, site, editions, pages, resources, reading)
     base = site["base_url"]
     missing = {**pages[0], "path": "404.html", "title": "Page not found, VisCo",
                "description": "", "canonical": "", "noindex": True, "jsonld": [],
-               "alternates": []}
+               "alternates": [], "nav_path": None}
     ctx = page_context(site, editions, missing, pages, resources, reading, site["root_path"])
     (OUT / "404.html").write_text(env.get_template("404.html").render(ctx), encoding="utf-8")
     for year, ed in editions.items():
@@ -608,15 +673,24 @@ def build(site, editions, pages, resources, reading):
         (OUT / str(year) / f"visco-{year}-dates.ics").write_text(
             calendar(site, ed), encoding="utf-8", newline="")
 
-    urls = "".join(f"  <url><loc>{escape(base + '/' + p['path'])}</loc></url>\n" for p in pages)
+    entries = []
+    for page in pages:
+        if not page["listed"]:
+            continue
+        sources = ["data", f"templates/{page['template']}", "templates/base.html",
+                   "templates/macros.html", "static/css/style.css"]
+        changed = git_date(*sources)
+        lastmod = f"<lastmod>{changed.isoformat()}</lastmod>" if changed else ""
+        entries.append(f"  <url><loc>{escape(base + '/' + page['path'])}</loc>{lastmod}</url>\n")
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{urls}</urlset>\n", encoding="utf-8")
+        f"{''.join(entries)}</urlset>\n", encoding="utf-8")
     (OUT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     if site.get("indexnow_key"):
         (OUT / f"{site['indexnow_key']}.txt").write_text(site["indexnow_key"], encoding="utf-8")
+    return notes
 
 
 class PageScan(HTMLParser):
@@ -755,7 +829,7 @@ def check(site, pages, external=False):
                 errors.append(f"{name}: structured data is not valid JSON ({exc})")
         text = " ".join(scan.texts)
         if "TODO" in text:
-            (errors if site.get("launched") else warnings).append(f"{name}: TODO left in the text")
+            (errors if site.get("indexing") else warnings).append(f"{name}: TODO left in the text")
         for src in scan.subresources:
             if re.match(r"(?i)(https?:)?//", src) and not src.startswith(base):
                 errors.append(f"{name}: loads {src} from another host (blocked or slow in some countries)")
@@ -808,23 +882,33 @@ def fetch_status(url):
 
 
 def check_external(urls):
+    def ok(status):
+        return isinstance(status, int) and status < 400
+
+    def status_of(url):
+        # Slow university servers time out or answer 502 now and then: ask twice.
+        status = fetch_status(url)
+        if not ok(status) and not (isinstance(status, int) and status < 500):
+            time.sleep(5)
+            status = fetch_status(url)
+        return status
+
     with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(fetch_status, urls))
-    return [f"external link {url} answered {status}" for url, status in zip(urls, results)
-            if not (isinstance(status, int) and status < 400)]
+        results = list(pool.map(status_of, urls))
+    return [f"external link {url} answered {status}" for url, status in zip(urls, results) if not ok(status)]
 
 
 def indexnow(site, pages):
     key = site.get("indexnow_key")
-    if not site.get("launched") or not key:
-        print("IndexNow: skipped (site not launched, or no key in site.yml)")
+    if not site.get("indexing") or not key:
+        print("IndexNow: skipped (indexing is off, or no key in site.yml)")
         return 0
     base = site["base_url"]
     payload = {
         "host": urllib.parse.urlsplit(base).netloc,
         "key": key,
         "keyLocation": f"{base}/{key}.txt",
-        "urlList": [f"{base}/{p['path']}" for p in pages],
+        "urlList": [f"{base}/{p['path']}" for p in pages if p["listed"]],
     }
     req = urllib.request.Request(
         "https://api.indexnow.org/indexnow", data=json.dumps(payload).encode("utf-8"),
@@ -857,27 +941,30 @@ def main():
     args = parser.parse_args()
 
     site, editions, resources, reading = load_content()
+    site["updated"] = git_date("data", "templates", "static", "photos") or dt.date.today()
     pages = collect_pages(site, editions)
     if args.indexnow:
         return indexnow(site, pages)
 
-    build(site, editions, pages, resources, reading)
+    notes = build(site, editions, pages, resources, reading)
     errors, warnings = check(site, pages, external=args.external)
+    warnings += notes
     errors += reviewing_problems(editions)
     items = open_items(site, editions)
-    if site.get("launched"):
-        errors += [f"open item: {text}" for blocking, text in items if blocking]
 
     size = sum(f.stat().st_size for f in OUT.rglob("*") if f.is_file())
     print(f"Built {len(pages)} pages into {OUT.name}/ ({size / 1024:.0f} kB in all)")
-    if not site.get("launched"):
-        print("Not launched: every page carries noindex (launched: false in site.yml)")
+    hidden = [p["path"] for p in pages if p["noindex"]]
+    if not site.get("indexing"):
+        print("Indexing is off: every page carries noindex (indexing: false in site.yml)")
+    elif hidden:
+        print(f"Indexing is on, except for: {', '.join(hidden)}")
     for text in warnings:
         print(f"warning: {text}")
     if items:
         print("Open items:")
-        for blocking, text in items:
-            print(f"  {'[before launch] ' if blocking else ''}{text}")
+        for text in items:
+            print(f"  {text}")
     for text in errors:
         print(f"error: {text}")
     if errors:

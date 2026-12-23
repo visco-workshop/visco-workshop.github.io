@@ -1,0 +1,81 @@
+# Page list: the title and description of each page, as search engines show
+# them. Keep titles under about 60 characters, and descriptions between 50
+# and 160 characters. nav is the label in the menu; a page without nav is
+# linked from other pages only.
+#
+# Titles and descriptions may use {{ day_month('archival') }},
+# {{ date_short('archival') }}, {{ date_long('archival') }} or
+# {{ zh_date('archival') }}, with the id of any date in dates.yml, and
+# {{ tentative('archival') }}, which adds " (tentative)" while that date is
+# not final ("暂定" with {{ tentative('archival', zh=True) }}).
+
+pages:
+  - slug: ""
+    template: index.html
+    nav: Overview
+    title: "VisCo @ CVPR 2027: Visual Coding for 3D, Perception, and Machines"
+    description: >-
+      VisCo is a CVPR 2027 workshop in Seattle on compressing 3D Gaussian splats and
+      neural fields, generative coding at very low bitrates, and coding for machines.
+  - slug: call-for-papers
+    template: call-for-papers.html
+    nav: Call for papers
+    title: "Call for Papers, VisCo @ CVPR 2027 Workshop on Visual Coding"
+    description: >-
+      Call for papers on 3D, generative and machine-oriented visual coding at CVPR 2027:
+      archival papers due {{ day_month('archival') }}{{ tentative('archival') }}, non-archival papers due
+      {{ day_month('nonarchival') }}{{ tentative('nonarchival') }}.
+  - slug: program
+    template: program.html
+    nav: Program
+    title: "Program and Keynote Speakers, VisCo @ CVPR 2027"
+    description: >-
+      Keynotes by Li Zhang, Fengqing Maggie Zhu and Ivan V. Bajić, orals, posters,
+      live decoding demos and a panel at the VisCo workshop, CVPR 2027, Seattle.
+  - slug: organizers
+    template: organizers.html
+    nav: Organizers
+    title: "Organizers and Program Committee, VisCo @ CVPR 2027"
+    description: >-
+      VisCo 2027 is organized by Enzo Tartaglione, Anthony Trioux, Giuseppe Valenzise
+      and Gabriele Spadaro, with a program committee from computer vision and coding.
+  - slug: reviewers
+    template: reviewers.html
+    title: "Call for Reviewers, VisCo @ CVPR 2027"
+    description: >-
+      Join the program committee of VisCo, the CVPR 2027 workshop on visual coding:
+      double-blind reviewing on OpenReview in March and April 2027.
+  - slug: faq
+    template: faq.html
+    nav: FAQ
+    title: "Questions from Authors, VisCo @ CVPR 2027"
+    description: >-
+      Dual submission and the four-page rule, papers already accepted elsewhere,
+      presenting when no author can travel, OpenReview profiles and awards at VisCo 2027.
+  - slug: resources
+    template: resources.html
+    nav: Resources
+    title: "Tools, Anchors and Test Sets for Visual Coding Research, VisCo"
+    description: >-
+      Entropy coders that write real bitstreams, reference codecs used as anchors,
+      BD-rate scripts, quality metrics and test sets for image, video and 3D coding.
+  - slug: reading-list
+    template: reading-list.html
+    title: "Visual Coding Papers at CVPR 2024 to 2026: a Reading List"
+    description: >-
+      The 71 papers on visual coding in the CVPR 2024, 2025 and 2026 main tracks,
+      grouped by topic: 3D and neural representations, generative coding, coding for machines.
+  - slug: papers
+    template: papers.html
+    nav: Papers
+    only_if: papers               # built once the list below is not empty
+    title: "Accepted Papers, VisCo @ CVPR 2027"
+    description: >-
+      Archival and non-archival papers accepted at VisCo, the CVPR 2027 workshop
+      on visual coding for 3D, perception and machines.
+  - slug: zh
+    template: zh.html
+    nav: 中文
+    lang: zh-Hans
+    title: "VisCo 2027 征稿：CVPR 2027 视觉编码研讨会（西雅图）"
+    description: "CVPR 2027 研讨会 VisCo 征稿：三维与神经表示编码、生成式极低码率编码、面向机器的编码。存档论文{{ tentative('archival', zh=True) }}截稿 {{ zh_date('archival') }}，非存档论文{{ tentative('nonarchival', zh=True) }}截稿 {{ zh_date('nonarchival') }}。"

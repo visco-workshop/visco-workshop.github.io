@@ -1,42 +1,52 @@
 name: Build and deploy
 
-# Builds the site with build.py on every push to main and publishes _site/ on
-# GitHub Pages (repository Settings, Pages, Source: GitHub Actions). A build
-# that fails its checks is not published. After each deployment, the pages
-# are sent to IndexNow when site.yml has launched: true and an indexnow_key.
+# Builds the site with build.py and publishes _site/ on GitHub Pages
+# (repository Settings, Pages, Source: GitHub Actions). A build that fails its
+# checks is not published, and a pull request is only built, so that its
+# checks show before it is merged. The daily run starts just after midnight
+# anywhere on Earth (12:00 UTC), so that the next deadline and the dates
+# already past follow the calendar. After a push to main, the pages are sent
+# to IndexNow when site.yml has indexing: true and an indexnow_key.
 
 on:
   push:
     branches: [main]
+  pull_request:
+  schedule:
+    - cron: "7 12 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the full history gives each page its last-modified date
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
       - run: python build.py
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -45,6 +55,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   indexnow:
+    if: github.event_name == 'push'
     needs: deploy
     runs-on: ubuntu-latest
     continue-on-error: true

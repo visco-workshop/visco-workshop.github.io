@@ -1,0 +1,68 @@
+# Questions and answers for authors, shown on the FAQ page. q is the
+# question, a the answer; id becomes the address of the answer (#id).
+
+faq:
+  - id: four-pages
+    q: Does a non-archival paper count as a prior publication at ICCV or another CVF conference?
+    a: >-
+      Not if it has four pages or fewer. Under the [CVPR 2027 dual-submission
+      policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6), a
+      publication is a peer-reviewed work longer than four pages, excluding
+      references, and this holds for workshop papers even when they are not in any
+      proceedings. A non-archival extended abstract of up to four pages therefore
+      does not prevent a later submission of the full paper. [ICCV
+      2027](https://iccv.thecvf.com/Conferences/2027) has not published its own
+      policy yet; we will quote it here when it does.
+  - id: accepted-elsewhere
+    q: Can I present a paper that has already been accepted elsewhere?
+    a: >-
+      Yes, in the non-archival track. Papers accepted at CVPR 2027, or recently
+      accepted at another peer-reviewed venue such as ICASSP, ICIP, DCC, PCS, MMSP or
+      ICME, can be submitted as they are. They are presented as posters and do not
+      appear in the workshop proceedings.
+  - id: under-review
+    q: Can an archival paper be under review at another venue?
+    a: >-
+      No. Archival papers are published in the CVPR 2027 workshop proceedings and
+      follow the [CVPR 2027 dual-submission policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6). Work under review elsewhere fits
+      the non-archival track, as an extended abstract of up to four pages.
+  - id: travel
+    q: What if none of the authors can travel to Seattle?
+    a: >-
+      A colleague may present the poster in your place, and you send a three-minute
+      video. Visa procedures for the United States can take months, so start them
+      as soon as your paper is accepted.
+  - id: openreview
+    q: Why should I create my OpenReview profile now?
+    a: >-
+      Every author needs a complete OpenReview profile at submission time. Profiles
+      created without an institutional email address are activated by hand by the
+      OpenReview team, which can take time. See the [OpenReview
+      guide](https://docs.openreview.net/getting-started/creating-an-openreview-profile/signing-up-for-openreview).
+  - id: bitstreams
+    q: What does "rates measured on actual bitstreams" mean?
+    a: >-
+      Encode the test data, write the bitstream to a file, decode it from that file,
+      and report the size of the file. If you report an estimated rate, for instance
+      the entropy of the latents, say why. The [resources page](page:2027/resources/)
+      lists entropy coders that write real bitstreams.
+  - id: submissions
+    q: How many papers can I submit?
+    a: >-
+      At most 10 per author, across both tracks, following the [CVPR 2027 workshop
+      rules](https://cvpr.thecvf.com/Conferences/2027/CallForWorkshops).
+  - id: awards
+    q: Which papers are eligible for the awards?
+    a: >-
+      Archival papers. The best student paper award requires a student first
+      author. Papers co-authored by an organizer are not eligible.
+  - id: conflicts
+    q: How are papers co-authored by organizers reviewed?
+    a: >-
+      Each is handled by a program committee member, and the organizer takes no part
+      in its review. These papers are not eligible for awards.
+  - id: code
+    q: Do I have to release code?
+    a: >-
+      No, but it is encouraged. Accepted papers that release code, decoder and
+      bitstreams are marked in the program.

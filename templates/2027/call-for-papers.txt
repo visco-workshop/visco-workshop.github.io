@@ -1,9 +1,9 @@
 VisCo {{ ed.year }}: {{ ed.title }}
 Call for papers
 Half-day workshop at {{ ed.conference.name }}, {{ ed.conference.city }}, {{ ed.when }}
-{{ abs(ed.year ~ '/') }}
+{{ abs(ed.home_path) }}
 
-{{ ed.abstract | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
+{{ ed.abstract | unlink | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
 
 
 TOPICS
@@ -11,13 +11,13 @@ TOPICS
 
 {{ pillar.name }}
 {% for topic in pillar.topics %}
-{{ topic | bullet }}
+{{ topic | unlink | bullet }}
 {% endfor %}
 {% endfor %}
 
 Across the three topics
 {% for item in ed.cross_cutting %}
-{{ item | bullet }}
+{{ item | unlink | bullet }}
 {% endfor %}
 
 
@@ -26,16 +26,16 @@ TRACKS
 
 {{ (track.name ~ ": " ~ (track.summary | lowerfirst)) | wordwrap(76, break_long_words=False, break_on_hyphens=False) }}
 {% for point in track.points %}
-{{ point | plain | bullet }}
+{{ point | unlink | bullet }}
 {% endfor %}
-{{ ("Deadline: " ~ date_long(track.deadline) ~ ", " ~ ed.date_by_id[track.deadline].time) | bullet }}
+{{ ("Deadline: " ~ date_long(track.deadline) ~ ", " ~ ed.date_by_id[track.deadline].time ~ ("" if ed.date_by_id[track.deadline].final else ", tentative")) | bullet }}
 {% endfor %}
 
 
 IMPORTANT DATES
 
 {% for item in ed.dates %}
-{{ ((date_long(item.date) if item.date else ed.when) ~ ": " ~ item.label ~ ((" (" ~ item.time ~ ")") if item.time else "")) | bullet }}
+{{ ((date_long(item.date) if item.date else ed.when) ~ ": " ~ item.label ~ ((" (" ~ item.time ~ ")") if item.time else "") ~ ("" if item.final else ", tentative")) | bullet }}
 {% endfor %}
 AoE means anywhere on Earth (UTC-12).
 
@@ -44,7 +44,7 @@ REPORTING COMPRESSION RESULTS
 
 {{ ed.reporting.intro }}
 {% for item in ed.reporting["items"] %}
-{{ item | bullet }}
+{{ item | unlink | bullet }}
 {% endfor %}
 {% for paragraph in ed.reporting.more %}
 
@@ -55,14 +55,14 @@ REPORTING COMPRESSION RESULTS
 KEYNOTE SPEAKERS
 
 {% for s in ed.speakers %}
-{{ (s.name ~ " (" ~ s.affiliation ~ ")" ~ ("" if s.confirmed else ", to be confirmed")) | bullet }}
+{{ (s.name ~ " (" ~ (s.affiliation | unlink) ~ ")" ~ ("" if s.confirmed else ", to be confirmed")) | bullet }}
 {% endfor %}
 
 
 ORGANIZERS
 
 {% for o in ed.organizers %}
-{{ (o.name ~ " (" ~ o.affiliation ~ ")") | bullet }}
+{{ (o.name ~ " (" ~ (o.affiliation | unlink) ~ ")") | bullet }}
 {% endfor %}
 
 

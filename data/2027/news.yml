@@ -1,0 +1,9 @@
+# News, shown on the overview page, newest first (the site sorts them by date).
+# Add an item with the date and one or two sentences, for example:
+#
+#   - date: 2027-01-13
+#     text: The [call for papers](page:2027/call-for-papers/) is open.
+
+news:
+  - date: 2026-12-21
+    text: VisCo was accepted as a half-day workshop at [CVPR 2027](https://cvpr.thecvf.com/Conferences/2027) in Seattle.

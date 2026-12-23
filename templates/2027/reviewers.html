@@ -20,7 +20,7 @@
     <ul>
 {% for w in rv.windows %}
 {% set track = ed.tracks | selectattr("id", "equalto", w.track) | first %}
-      <li>{{ track.name }}: {{ w.load }}, from {% if w.start.month == w.end.month %}{{ w.start.day }}{% else %}{{ day_month(w.start) }}{% endif %} to {{ date_short(w.end) }}.</li>
+      <li>{{ track.name }}: {{ w.load }}, from {% if w.start.month == w.end.month %}{{ w.start.day }}{% else %}{{ day_month(w.start) }}{% endif %} to {{ date_short(w.end) }}.{% if not rv.final %} <span class="tag">tentative</span>{% endif %}</li>
 {% endfor %}
       <li>Papers are matched to reviewers from the publications in their OpenReview profiles, and each archival paper gets at least two reviews.</li>
       <li>Members of the program committee are listed on this website if they agree.</li>
@@ -32,7 +32,7 @@
 <section class="section" id="profile">
   <div class="wrap narrow">
     <h2>Your OpenReview profile</h2>
-    <p>OpenReview matches papers to you and detects conflicts of interest from your profile. Before you volunteer, please check that it lists:</p>
+    <p>OpenReview matches papers to you and detects conflicts of interest from your profile. Before you volunteer, please check that <a href="https://openreview.net/profile/edit">your profile</a> lists:</p>
     <ul>
       <li>your current affiliation, and your past institutions under Education &amp; Career History;</li>
       <li>your advisors, students and close collaborators under Advisors, Relations &amp; Conflicts;</li>
@@ -46,7 +46,7 @@
   <div class="wrap narrow">
     <h2>How to volunteer</h2>
 {% if ed.links.reviewer_form %}
-    <p>Fill in the <a href="{{ ed.links.reviewer_form }}">reviewer form</a> by {{ date_long(rv.form_closes) }}. It asks for your OpenReview profile ID, the topics you can review and the number of papers you can take, and takes about three minutes. Invitations are sent through OpenReview as answers come in, and no later than {{ date_long(rv.invitations_by) }}.</p>
+    <p>Fill in the <a href="{{ ed.links.reviewer_form }}">reviewer form</a> by {{ date_long(rv.form_closes) }}{% if not rv.final %} (tentative){% endif %}. It asks for your OpenReview profile ID, the topics you can review and the number of papers you can take, and takes about three minutes. Invitations are sent through OpenReview as answers come in, and no later than {{ date_long(rv.invitations_by) }}.</p>
 {% if site.contact_email %}
     <p>If the form does not open, send the same information to <a href="mailto:{{ site.contact_email }}?subject=VisCo%20{{ ed.year }}%20reviewer">{{ site.contact_email }}</a>.</p>
 {% endif %}

@@ -1,0 +1,62 @@
+# VisCo 2027: the facts that every page uses.
+#
+# The rest of the content is in the other files of this folder: news.yml,
+# dates.yml, people.yml, program.yml, call.yml, faq.yml, papers.yml and
+# pages.yml. Text fields accept links written as [text](https://...) or, for
+# pages of this site, [text](page:2027/faq/).
+
+year: 2027
+acronym: VisCo
+title: Visual Coding for 3D, Perception, and Machines
+edition: first
+format: Half day, in person
+
+# One sentence under the title at the top of the overview page.
+tagline: >-
+  VisCo brings computer vision and the coding community together on how visual
+  representations are compressed, transmitted and evaluated: 3D scenes and
+  neural fields, latents decoded by generative models, and features read by
+  machines.
+
+conference:
+  name: CVPR 2027
+  full_name: IEEE/CVF Conference on Computer Vision and Pattern Recognition 2027
+  url: https://cvpr.thecvf.com/Conferences/2027
+  city: Seattle
+  region: WA
+  country: USA
+  country_code: US
+  timezone_offset: "-07:00"      # Seattle in June (PDT)
+  workshop_days: [2027-06-20, 2027-06-21]
+  main_conference: [2027-06-22, 2027-06-24]
+
+# Fill in when CVPR assigns them. Until `day` is set, pages say "20 or 21 June"
+# and the Event structured data for search engines is left out.
+day: null                        # 2027-06-20 or 2027-06-21
+start_time: null                 # e.g. "08:30", Seattle time
+end_time: null                   # e.g. "13:25"
+room: null
+
+links:
+  openreview: ""                 # the submission page, once the OpenReview venue is open
+  reviewer_form: ""              # the reviewer volunteer form, once it exists
+  cvpr: https://cvpr.thecvf.com/Conferences/2027
+  author_guidelines: https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines
+  author_kit: https://github.com/cvpr-org/author-kit/releases/tag/CVPR2027-v1
+
+# Set to true once someone fluent in Chinese has proofread the Chinese page.
+# Until then, search engines are asked not to index that page.
+zh_reviewed: false
+
+# Shown only when announce is true.
+special_issue:
+  announce: false
+  journal: ""
+  url: ""
+  text: ""
+
+# Shown only when confirmed is true. Format: {name: ..., url: ..., confirmed: true}
+supporters: []
+
+# Format: {name: ..., url: ..., logo: file in static/img/sponsors/}
+sponsors: []
