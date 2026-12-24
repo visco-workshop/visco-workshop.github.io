@@ -5,7 +5,7 @@
   <div class="wrap">
     <p class="eyebrow">VisCo {{ ed.year }}, {{ ed.conference.name }} Workshop</p>
     <h1>Call for papers</h1>
-    <p class="lead">VisCo invites papers on visual coding for 3D, perception and machines in two tracks: archival papers for the {{ ed.conference.name }} workshop proceedings, due {{ date_short("archival") }}{% if not ed.date_by_id.archival.final %} (tentative){% endif %}, and non-archival papers, due {{ date_short("nonarchival") }}{% if not ed.date_by_id.nonarchival.final %} (tentative){% endif %}.</p>
+    <p class="lead">VisCo invites papers on visual coding for 3D, perception and machines in two tracks, archival papers for the {{ ed.conference.name }} workshop proceedings and non-archival papers, both due {{ date_short("submission") }}{% if not ed.date_by_id.submission.final %} (tentative){% endif %}.</p>
     {{ m.facts(ed) }}
     <p class="actions">
 {% if ed.links.openreview %}

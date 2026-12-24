@@ -53,17 +53,19 @@ cross_cutting:
 tracks:
   - id: archival
     name: Archival track
-    summary: Full papers, published in the CVPR 2027 workshop proceedings.
-    deadline: archival
+    summary: Full papers and short papers, published in the CVPR 2027 workshop proceedings.
+    deadline: submission
+    decisions: decisions
     points:
-      - Original work of up to 8 pages excluding references, in the CVPR 2027 template.
+      - "Original work in the CVPR 2027 template, excluding references: full papers of 5 to 8 pages, or short papers of up to 4 pages. A short paper does not count as a prior publication under the [CVPR 2027 dual-submission policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6), so its work can later be submitted as a full paper ([details](page:2027/faq/#four-pages))."
       - Double-blind review on [OpenReview](https://openreview.net/), with at least two reviews per paper.
       - Accepted papers appear in the CVPR 2027 workshop proceedings and are presented as posters; three of them are selected for oral presentation.
       - The [CVPR 2027 dual-submission policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6) applies, so an archival paper cannot be under review elsewhere.
   - id: nonarchival
     name: Non-archival track
     summary: Posters for new work, work under review, and papers already accepted elsewhere.
-    deadline: nonarchival
+    deadline: submission
+    decisions: decisions
     points:
       - Extended abstracts of up to 4 pages excluding references, in the CVPR 2027 template and anonymized, for new work or work under review elsewhere.
       - Papers accepted at CVPR 2027, or recently accepted at another peer-reviewed venue such as ICASSP, ICIP, DCC, PCS, MMSP or ICME, submitted as they are.
@@ -106,7 +108,8 @@ presentation: >-
   workshop, with the consent of the speakers.
 
 # Reviewing, shown on the reviewers page. Each window opens after the deadline
-# of its track and closes before its decisions; the build checks this. The
+# of its track and closes before its decisions (the dates named by deadline
+# and decisions in tracks above); the build checks this. The
 # windows are listed as open items until final: true.
 reviewing:
   final: false
@@ -118,6 +121,6 @@ reviewing:
       end: 2027-03-22
       load: up to three papers of up to 8 pages
     - track: nonarchival
-      start: 2027-04-19
-      end: 2027-04-28
+      start: 2027-03-12
+      end: 2027-03-22
       load: a few extended abstracts of up to 4 pages, reviewed for fit with the topics

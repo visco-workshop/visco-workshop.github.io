@@ -3,11 +3,11 @@
 # and 160 characters. nav is the label in the menu; a page without nav is
 # linked from other pages only.
 #
-# Titles and descriptions may use {{ day_month('archival') }},
-# {{ date_short('archival') }}, {{ date_long('archival') }} or
-# {{ zh_date('archival') }}, with the id of any date in dates.yml, and
-# {{ tentative('archival') }}, which adds " (tentative)" while that date is
-# not final ("暂定" with {{ tentative('archival', zh=True) }}).
+# Titles and descriptions may use {{ day_month('submission') }},
+# {{ date_short('submission') }}, {{ date_long('submission') }} or
+# {{ zh_date('submission') }}, with the id of any date in dates.yml, and
+# {{ tentative('submission') }}, which adds " (tentative)" while that date is
+# not final ("暂定" with {{ tentative('submission', zh=True) }}).
 
 pages:
   - slug: ""
@@ -23,8 +23,7 @@ pages:
     title: "Call for Papers, VisCo @ CVPR 2027 Workshop on Visual Coding"
     description: >-
       Call for papers on 3D, generative and machine-oriented visual coding at CVPR 2027:
-      archival papers due {{ day_month('archival') }}{{ tentative('archival') }}, non-archival papers due
-      {{ day_month('nonarchival') }}{{ tentative('nonarchival') }}.
+      archival and non-archival papers due {{ day_month('submission') }}{{ tentative('submission') }}.
   - slug: program
     template: program.html
     nav: Program
@@ -44,7 +43,7 @@ pages:
     title: "Call for Reviewers, VisCo @ CVPR 2027"
     description: >-
       Join the program committee of VisCo, the CVPR 2027 workshop on visual coding:
-      double-blind reviewing on OpenReview in March and April 2027.
+      double-blind reviewing on OpenReview in March 2027.
   - slug: faq
     template: faq.html
     nav: FAQ
@@ -78,4 +77,4 @@ pages:
     nav: 中文
     lang: zh-Hans
     title: "VisCo 2027 征稿：CVPR 2027 视觉编码研讨会（西雅图）"
-    description: "CVPR 2027 研讨会 VisCo 征稿：三维与神经表示编码、生成式极低码率编码、面向机器的编码。存档论文{{ tentative('archival', zh=True) }}截稿 {{ zh_date('archival') }}，非存档论文{{ tentative('nonarchival', zh=True) }}截稿 {{ zh_date('nonarchival') }}。"
+    description: "CVPR 2027 研讨会 VisCo 征稿：三维与神经表示编码、生成式极低码率编码、面向机器的编码。存档与非存档论文{{ tentative('submission', zh=True) }}截稿 {{ zh_date('submission') }}。"

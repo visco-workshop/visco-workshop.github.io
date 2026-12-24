@@ -3,14 +3,15 @@
 
 faq:
   - id: four-pages
-    q: Does a non-archival paper count as a prior publication at ICCV or another CVF conference?
+    q: Does a short paper or a non-archival paper count as a prior publication at ICCV or another CVF conference?
     a: >-
       Not if it has four pages or fewer. Under the [CVPR 2027 dual-submission
       policy](https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines#id.whjaylel2bb6), a
       publication is a peer-reviewed work longer than four pages, excluding
       references, and this holds for workshop papers even when they are not in any
-      proceedings. A non-archival extended abstract of up to four pages therefore
-      does not prevent a later submission of the full paper. [ICCV
+      proceedings. An archival short paper or a non-archival extended abstract of
+      up to four pages therefore does not prevent a later submission of the full
+      paper. [ICCV
       2027](https://iccv.thecvf.com/Conferences/2027) has not published its own
       policy yet; we will quote it here when it does.
   - id: accepted-elsewhere

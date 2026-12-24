@@ -79,12 +79,12 @@
       <article class="card">
         <h3>存档论文（archival）</h3>
         <ul>
-          <li>原创工作，正文不超过 8 页（不含参考文献），使用 CVPR 2027 模板。</li>
+          <li>原创工作，使用 CVPR 2027 模板（页数不含参考文献）：长文 5 至 8 页，或短文不超过 4 页。根据 CVPR 2027 一稿多投政策，不超过 4 页的短文不算正式发表，其工作日后仍可作为完整论文投稿。</li>
           <li>在 <a href="https://openreview.net/" hreflang="en">OpenReview</a> 上双盲评审，每篇至少两份审稿意见。</li>
           <li>录用论文收录于 CVPR 2027 研讨会论文集，并以海报形式展示，其中三篇将被选为口头报告。</li>
           <li>适用 <a href="{{ ed.links.author_guidelines }}#id.whjaylel2bb6" hreflang="en">CVPR 2027 一稿多投政策</a>：存档论文不得同时在其他会议或期刊审稿。</li>
         </ul>
-        <p class="card-deadline">截稿：<strong>{{ zh_date("archival") }} {{ ed.date_by_id.archival.time }}</strong>{% if not ed.date_by_id.archival.final %} <span class="tag">暂定</span>{% endif %}</p>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("submission") }} {{ ed.date_by_id.submission.time }}</strong>{% if not ed.date_by_id.submission.final %} <span class="tag">暂定</span>{% endif %}</p>
       </article>
       <article class="card">
         <h3>非存档论文（non-archival）</h3>
@@ -94,7 +94,7 @@
           <li>以海报和一分钟亮点报告的形式展示，不收录于论文集。</li>
           <li>评审主要考察与研讨会主题的契合度。</li>
         </ul>
-        <p class="card-deadline">截稿：<strong>{{ zh_date("nonarchival") }} {{ ed.date_by_id.nonarchival.time }}</strong>{% if not ed.date_by_id.nonarchival.final %} <span class="tag">暂定</span>{% endif %}</p>
+        <p class="card-deadline">截稿：<strong>{{ zh_date("submission") }} {{ ed.date_by_id.submission.time }}</strong>{% if not ed.date_by_id.submission.final %} <span class="tag">暂定</span>{% endif %}</p>
       </article>
     </div>
     <p>根据 <a href="{{ ed.links.author_guidelines }}#id.whjaylel2bb6" hreflang="en">CVPR 2027 一稿多投政策</a>，只有经过同行评审、且超过 4 页（不含参考文献）的论文才算正式发表。因此，4 页以内的非存档扩展摘要不影响之后向 ICCV 等 CVF 会议投稿完整论文。</p>

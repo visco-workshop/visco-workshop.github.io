@@ -325,9 +325,11 @@ def reviewing_problems(editions):
     problems = []
     for year, ed in editions.items():
         dates = ed["date_by_id"]
+        tracks = {t["id"]: t for t in ed["tracks"]}
         for w in ed["reviewing"]["windows"]:
-            deadline = dates.get(w["track"], {}).get("date")
-            decisions = dates.get(f"{w['track']}_decisions", {}).get("date")
+            track = tracks.get(w["track"], {})
+            deadline = dates.get(track.get("deadline"), {}).get("date")
+            decisions = dates.get(track.get("decisions"), {}).get("date")
             if not deadline or not decisions:
                 problems.append(f"{year}: review window for an unknown track: {w['track']}")
             elif not deadline < w["start"] <= w["end"] < decisions:
