@@ -6,6 +6,16 @@ accepted:                 # all papers accepted in the main track, from the same
   2024: 2716
   2025: 2871
   2026: 4042
+# Papers on closely related topics, counted from the same lists but not listed
+# here. The home page adds them to the papers of this list.
+related:
+  2024: 42
+  2025: 60
+  2026: 111
+related_topics: >-
+  token and cache compression, visual tokenizers, compact 3D representations,
+  quality assessment, coded imaging, restoration of compressed content and
+  collaborative perception under bandwidth limits
 groups:
 - name: Coding of 3D and neural representations
   papers:

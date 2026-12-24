@@ -66,16 +66,19 @@ if (matchMedia("(prefers-reduced-motion: no-preference)").matches && window.WebG
       <p>Across the three topics: {{ inline(ed.cross_cutting | map("lowerfirst") | join("; ")) }}.</p>
     </div>
 {% set years = reading.counts | dictsort %}
-{% set top = reading.counts.values() | max %}
+{% set top = reading.totals.values() | max %}
     <aside class="stat-card" aria-labelledby="why-title">
       <h2 id="why-title" class="stat-title">Why a coding workshop at CVPR</h2>
-      <p class="stat-lead">Papers on visual coding in the CVPR main track</p>
+      <p class="stat-lead">CVPR main-track papers on visual coding and related topics</p>
       <ul class="bars">
 {% for year, n in years %}
-        <li><span class="bar-year">{{ year }}</span><span class="bar" style="width: {{ (100 * n / top) | round(1) }}%"><span class="bar-value">{{ n }}</span></span></li>
+{% set total = reading.totals[year] %}
+        <li><span class="bar-year">{{ year }}</span><span class="bar" style="width: {{ (100 * total / top) | round(1) }}%"><span class="bar-core" style="width: {{ (100 * n / total) | round(1) }}%"></span></span><span class="bar-value">{{ total }}<span class="visually-hidden"> papers, {{ n }} of them on codecs</span></span></li>
 {% endfor %}
       </ul>
-      <p class="stat-note">Out of {% for year, n in years %}{{ "{:,}".format(reading.accepted[year]) }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} accepted papers, counted from the <a href="https://openaccess.thecvf.com/menu">CVF open access</a> lists. No CVPR workshop of those years was dedicated to visual coding, and the coding community, with its codec engineers, standardization experts and information theorists, rarely attends CVPR. The <a href="{{ url(ed.year ~ '/reading-list/') }}">reading list</a> collects these papers.</p>
+      <p class="bar-legend"><span class="swatch core"></span>codecs <span class="swatch related"></span>related topics</p>
+      <p class="stat-note">Counted from the <a href="https://openaccess.thecvf.com/menu">CVF open access</a> lists, out of {% for year, n in years %}{{ "{:,}".format(reading.accepted[year]) }}{% if loop.revindex == 2 %} and {% elif not loop.last %}, {% endif %}{% endfor %} accepted papers. Related topics: {{ reading.related_topics }}. The <a href="{{ url(ed.year ~ '/reading-list/') }}">reading list</a> collects the codec papers.</p>
+      <p class="stat-note">In signal processing, coding research meets in the <a href="https://signalprocessingsociety.org/community-involvement/multimedia-signal-processing">Multimedia Signal Processing Technical Committee</a> of the IEEE Signal Processing Society, which organizes the IEEE MMSP workshop, handles the MMSP track of ICASSP and co-organizes ICME. VisCo links this community with computer vision: Giuseppe Valenzise, past chair of the committee, is one of the organizers, its chair Fengqing Maggie Zhu is an invited speaker, and the non-archival track welcomes papers accepted at signal processing venues.</p>
     </aside>
   </div>
 </section>

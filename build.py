@@ -236,6 +236,8 @@ def load_content():
             counts[paper["year"]] = counts.get(paper["year"], 0) + 1
     reading["counts"] = counts
     reading["total"] = sum(counts.values())
+    reading.setdefault("related", {})
+    reading["totals"] = {year: n + reading["related"].get(year, 0) for year, n in counts.items()}
     return site, editions, resources, reading
 
 
