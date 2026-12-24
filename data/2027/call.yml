@@ -119,7 +119,7 @@ reviewing:
     - track: archival
       start: 2027-03-12
       end: 2027-03-22
-      load: up to three papers of up to 8 pages
+      load: up to two papers of up to 8 pages
     - track: nonarchival
       start: 2027-03-12
       end: 2027-03-22

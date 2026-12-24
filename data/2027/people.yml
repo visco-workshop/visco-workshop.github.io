@@ -64,13 +64,14 @@ speakers:
 organizers:
   - id: enzo-tartaglione
     name: Enzo Tartaglione
-    affiliation: "[Télécom Paris](https://www.telecom-paris.fr/en), [Institut Polytechnique de Paris](https://www.ip-paris.fr/en)"
-    country: France
+    affiliation: "[Télécom Paris](https://www.telecom-paris.fr/en), [Institut Polytechnique de Paris](https://www.ip-paris.fr/en), France, and [CNR-ISASI](https://www.isasi.cnr.it/), Italy"
     url: https://enzotarta.github.io/
     role: Primary liaison with CVPR, program
     bio: >-
       Full Professor at Télécom Paris, Institut Polytechnique de Paris, and head of
-      the [Multimedia team](https://mm.telecom-paris.fr/). Works on learned image compression, compression of 3D
+      the [Multimedia team](https://mm.telecom-paris.fr/), also with the Institute of
+      Applied Sciences and Intelligent Systems of the National Research Council of
+      Italy (CNR-ISASI). Works on learned image compression, compression of 3D
       Gaussian splatting and neural fields, generative decoders at low bitrates, and
       compression of deep models.
   - id: anthony-trioux
