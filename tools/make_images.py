@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
-"""Draw the hero image, the social card and the icons into static/.
+"""Draw the hero image, the Gaussians of its animated version, the social card
+and the icons into static/.
 
     python tools/make_images.py [year]
 
-The hero image is a mountain lake near Seattle at dusk, drawn with Gaussian
-splats. Towards the right edge it is coded into blocks, then into bits, and a
-detector box frames the summit. Writes static/img/hero-<year>-1200.webp and
--2400.webp, a JPEG fallback, static/img/og-<year>.jpg (1200 x 630, shown when
-a page is shared), static/favicon.svg, static/favicon.ico and
+The hero is a field of 3D Gaussian splats on navy. Most of them drift in
+depth across the whole hero; the others are the logo, a grid of 4 x 4 tiles
+on the right, each tile filled with flat Gaussians that are thin along its
+edges, as a 3D Gaussian splatting fit would make them. The tiles stand at
+slightly different depths, so the logo has relief when the camera moves.
+The still image shows the logo formed, seen from where the animated version
+starts its orbit.
+
+Writes static/img/hero-<year>-1200.webp and -2400.webp, a JPEG fallback,
+static/img/hero-<year>-splats.bin (the splats that static/js/hero.js animates
+on the home page), static/img/og-<year>.jpg (1200 x 630, shown when a page is
+shared), static/favicon.svg, static/favicon.ico and
 static/apple-touch-icon.png.
 
 Needs numpy, Pillow and the Inter and DejaVu Sans Mono fonts. The site does
-not need this script: the images it draws are kept in the repository.
+not need this script: the files it writes are kept in the repository.
 """
 
+import gzip
+import json
 import sys
 from pathlib import Path
 
@@ -28,6 +38,19 @@ STATIC = ROOT / "static"
 NAVY = "#0a1430"
 FONT_DIRS = [Path("/usr/share/fonts"), Path.home() / ".local/share/fonts", Path("/Library/Fonts"),
              Path.home() / "Library/Fonts", Path("C:/Windows/Fonts")]
+
+# A splat at pixel (x, y) of the REF_W x REF_H frame and at depth z sits at
+# ((x - REF_W / 2) z / FOCAL, (y - REF_H / 2) z / FOCAL, z), so the camera at
+# rest sees it at (x, y). Sizes are standard deviations in pixels of the frame
+# at the depth of the splat.
+REF_W, REF_H = 2400, 1200
+FOCAL = 2600
+LOGO = (1960, 560, 460)         # centre and side of the logo, in pixels of the frame
+LOGO_DEPTH = (40, 0.9)          # depth of the logo, and the step in depth from one tile diagonal to the next
+AMBIENT = 2200                  # Gaussians of the drifting field
+# Ranges of the stored values: position x, y, z, and the logarithm of the size.
+SPAN = {"x": (-300, 2700), "y": (-200, 1400), "z": (20, 100), "size": (np.log(0.5), np.log(64))}
+DILATION = 0.3                  # added to each projected variance, in square pixels, as in 3D Gaussian splatting
 
 
 def font(names, size):
@@ -56,198 +79,209 @@ def smooth(e0, e1, x):
     return t * t * (3 - 2 * t)
 
 
-def scenery(w, h, rng):
-    """A mountain over a lake at dusk, in normalized coordinates u (right) and v (down)."""
-    v, u = np.mgrid[0:h, 0:w].astype(float)
-    u /= w
-    v /= h
-    horizon = 0.64
-    img = ramp(v / horizon, [(0, "#081128"), (0.33, "#18265c"), (0.6, "#523a86"),
-                             (0.8, "#bb5482"), (0.92, "#f08a55"), (1.0, "#ffc27c")])
-    sun = ((u - 0.93) * 2) ** 2 + (v - 0.6) ** 2
-    img += (rgb("#ffd9a0") - img) * (np.exp(-sun / 0.003) * 0.9)[..., None]
-    img += rgb("#ff9a5a") * (np.exp(-sun / 0.04) * 0.16)[..., None]
-    for _ in range(90):
-        su, sv = rng.uniform(0, 1), rng.uniform(0, 0.3)
-        star = np.exp(-(((u - su) * w) ** 2 + ((v - sv) * h) ** 2) / (2 * (w / 2400) ** 2))
-        img += star[..., None] * rng.uniform(0.2, 0.7) * smooth(0.32, 0.05, sv)
-
-    x = u - 0.64
-    ax = np.sqrt(x * x + 0.0003)
-    ridge = 0.17 + 1.1 * ax - 0.6 * ax * ax
-    ridge += 0.006 * np.sin(u * 140 + 1.3) + 0.01 * np.sin(u * 55) * smooth(0.03, 0.15, ax)
-    lit = smooth(-0.05, 0.1, x)
-    rock = ramp(lit, [(0, "#24245a"), (1, "#6a4a86")])
-    snow = ramp(lit, [(0, "#8f8fca"), (0.55, "#e2c2dc"), (1, "#ffe0cf")])
-    snowline = 0.4 + 0.03 * np.sin(u * 47 + 0.4) + 0.02 * np.sin(u * 113)
-    cover = smooth(snowline + 0.02, snowline - 0.04, v) * (0.92 + 0.08 * np.sin(u * 230 + 9 * v))
-    mountain = rock * (1 - cover[..., None]) + snow * cover[..., None]
-    img = np.where((v > ridge)[..., None], mountain, img)
-
-    for base, amp, freq, phase, color in ((0.56, 0.03, 9, 0.5, "#1d2554"), (0.595, 0.025, 15, 2.1, "#131a40")):
-        hill = base + amp * np.sin(u * freq + phase) + 0.012 * np.sin(u * freq * 3.1 + phase)
-        img = np.where(((v > hill) & (v < horizon + 0.02))[..., None], rgb(color), img)
-
-    trees = np.zeros_like(u, bool)
-    for _ in range(130):
-        cu = rng.uniform(-0.02, 1.02)
-        tall = rng.uniform(0.03, 0.075) * (1.3 if cu < 0.3 or cu > 0.86 else 0.8)
-        top = horizon - tall
-        trees |= (v > top) & (v < horizon + 0.01) & (np.abs(u - cu) < (v - top) / tall * tall * 0.26)
-    img = np.where(trees[..., None], rgb("#07101d"), img)
-
-    below = v > horizon
-    ripple = 0.004 * np.sin(v * 900 + np.sin(u * 40) * 3) * smooth(horizon, 1, v)
-    rows = np.clip(((2 * horizon - v) * h).astype(int), 0, h - 1)
-    cols = np.clip(((u + ripple) * w).astype(int), 0, w - 1)
-    water = img[rows, cols] * 0.55 + rgb("#0a1430") * 0.45
-    streak = (np.sin(v * 520 + np.sin(u * 13) * 2) > 0.92) * smooth(horizon, horizon + 0.12, v)
-    water += streak[..., None] * 0.06
-    img = np.where(below[..., None], water, img)
-    return np.clip(img, 0, 1)
+def quaternion(axis, angle):
+    axis = np.asarray(axis, float)
+    axis = axis / np.linalg.norm(axis, axis=-1, keepdims=True)
+    half = np.asarray(angle, float)[..., None] / 2
+    return np.concatenate([np.cos(half), axis * np.sin(half)], -1)
 
 
-def splat(scene, count, rng):
-    """Redraw a picture with anisotropic Gaussians, as a 3D Gaussian splatting renderer would."""
-    h, w, _ = scene.shape
-    lum = scene @ np.array([0.3, 0.59, 0.11])
-    gy, gx = np.gradient(lum)
-    edge = np.hypot(gx, gy)
-    edge /= edge.max() + 1e-9
-    soft = edge.copy()
-    step = max(1, w // 800)
-    for _ in range(3):
-        soft = (soft + np.roll(soft, step, 0) + np.roll(soft, -step, 0)
-                + np.roll(soft, step, 1) + np.roll(soft, -step, 1)) / 5
-    weight = (0.12 + np.sqrt(soft) * 3).ravel()
-    picks = rng.choice(weight.size, size=count, p=weight / weight.sum())
-    cy, cx = np.divmod(picks, w)
-    scale = w / 2400
-    splats = []
-    for y0, x0 in zip(cy, cx):
-        e = soft[y0, x0]
-        size = (26 - 18 * min(1, e * 4)) * scale * rng.uniform(0.6, 1.5)
-        if e > 0.02:
-            aspect = rng.uniform(0.25, 0.7)
-            theta = np.arctan2(gy[y0, x0], gx[y0, x0]) + np.pi / 2
+def multiply(a, b):
+    """Product of quaternions (w, x, y, z), row by row."""
+    w1, x1, y1, z1 = np.moveaxis(a, -1, 0)
+    w2, x2, y2, z2 = np.moveaxis(b, -1, 0)
+    return np.stack([w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+                     w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2], -1)
+
+
+def rotation(q):
+    """Rotation matrices of unit quaternions (w, x, y, z), as static/js/hero.js builds them."""
+    q = q / np.linalg.norm(q, axis=-1, keepdims=True)
+    w, x, y, z = np.moveaxis(q, -1, 0)
+    return np.stack([np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)], -1),
+                     np.stack([2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)], -1),
+                     np.stack([2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1)], -2)
+
+
+def rounded_box(px, py, x0, y0, side, radius):
+    """Signed distance from points to a rounded square, negative inside."""
+    half = side / 2
+    qx = np.abs(px - (x0 + half)) - (half - radius)
+    qy = np.abs(py - (y0 + half)) - (half - radius)
+    outside = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))
+    return outside + np.minimum(np.maximum(qx, qy), 0) - radius
+
+
+def logo_splats(rng):
+    """Flat Gaussians that fill the 16 tiles of the logo: thin ones along the
+    edge of each tile, larger ones inside, a little brighter towards the top
+    left. Returns rows of x, y, z, three sizes, quaternion, color, opacity, tile."""
+    cx, cy, side = LOGO
+    unit = side / 31                 # the logo is 31 units wide: tiles of 7, gaps of 1
+    cell, radius = 7 * unit, 1.2 * unit
+    rows = []
+    for ty in range(4):
+        for tx in range(4):
+            x0, y0 = cx - side / 2 + tx * 8 * unit, cy - side / 2 + ty * 8 * unit
+            color = rgb(build.LOGO_COLORS[tx + ty])
+            depth = LOGO_DEPTH[0] + LOGO_DEPTH[1] * (tx + ty - 3)
+            # The edge: two rows of points along the outline, each turned along it.
+            t = np.linspace(0, 2 * np.pi, 2000, endpoint=False)
+            ox = x0 + cell / 2 + (cell / 2) * np.sign(np.cos(t)) * np.abs(np.cos(t)) ** 0.18
+            oy = y0 + cell / 2 + (cell / 2) * np.sign(np.sin(t)) * np.abs(np.sin(t)) ** 0.18
+            steps = np.hypot(np.diff(ox, append=ox[0]), np.diff(oy, append=oy[0]))
+            along = np.cumsum(steps)
+            count = int(along[-1] / 5)
+            picks = np.searchsorted(along, (np.arange(count) + rng.uniform(0, 1, count)) * along[-1] / count)
+            picks = np.clip(picks, 0, len(t) - 1)
+            tangent = np.arctan2(np.roll(oy, -3) - np.roll(oy, 3), np.roll(ox, -3) - np.roll(ox, 3))[picks]
+            inward = np.stack([np.sin(tangent), -np.cos(tangent)], 1)
+            ex, ey = ox[picks], oy[picks]
+            toward = (x0 + cell / 2 - ex) * inward[:, 0] + (y0 + cell / 2 - ey) * inward[:, 1]
+            inward *= np.sign(toward)[:, None]
+            tile = (depth, color, tx + 4 * ty)
+            for x, y, angle in zip(ex + inward[:, 0] * 2.6, ey + inward[:, 1] * 2.6, tangent):
+                rows.append((x, y, angle, rng.uniform(4.5, 6.5), rng.uniform(1.7, 2.3), 1.08, 0.9) + tile)
+            for x, y, angle in zip(ex + inward[:, 0] * 8, ey + inward[:, 1] * 8, tangent):
+                rows.append((x, y, angle, rng.uniform(6, 8), rng.uniform(3, 4), 1.0, 0.85) + tile)
+            # The inside: larger splats that stop short of the edge.
+            placed = 0
+            while placed < 170:
+                x, y = rng.uniform(x0, x0 + cell), rng.uniform(y0, y0 + cell)
+                room = -rounded_box(x, y, x0, y0, cell, radius)
+                if room < 4:
+                    continue
+                major = min(rng.uniform(7, 22), room / 2.2)
+                minor = major * rng.uniform(0.35, 1)
+                light = 1.12 - 0.24 * ((x - x0) + (y - y0)) / (2 * cell)
+                rows.append((x, y, rng.uniform(0, np.pi), major, minor, light * rng.uniform(0.95, 1.05),
+                             rng.uniform(0.8, 0.97)) + tile)
+                placed += 1
+    x, y, angle, major, minor, light, alpha, z, color, tile = (np.array(v) for v in zip(*rows))
+    z = z + rng.uniform(-0.15, 0.15, len(x))
+    tilt = quaternion(np.stack([rng.normal(size=len(x)), rng.normal(size=len(x)), np.zeros(len(x))], 1),
+                      rng.normal(0, 0.05, len(x)))
+    q = multiply(tilt, quaternion(np.tile([0, 0, 1], (len(x), 1)), angle))
+    sizes = np.stack([major, minor, np.full(len(x), 1.0)], 1)
+    colors = np.clip(color * light[:, None], 0, 1)
+    return {"x": x, "y": y, "z": z, "size": sizes, "q": q, "rgb": colors, "alpha": alpha, "tile": tile}
+
+
+def ambient_splats(rng, count=AMBIENT):
+    """The drifting field: soft Gaussians of the logo colors, darker and
+    fainter, denser towards the right, with fine bright dust among them. Few
+    sit close in front of the logo."""
+    palette = [rgb(c) for c in build.LOGO_COLORS] + [rgb("#1d2a66"), rgb("#2c3d8f")]
+    dust_colors = [rgb("#ffe0c0"), rgb("#ffc07a"), rgb("#d6dbff")]
+    cx, cy, side = LOGO
+    rows = []
+    while len(rows) < count:
+        x = rng.uniform(-200, 2600)
+        if rng.uniform() > 0.35 + 0.65 * np.clip(x / 2400, 0, 1):
+            continue
+        y, z = rng.uniform(-120, 1320), float(np.exp(rng.uniform(np.log(26), np.log(95))))
+        if z < LOGO_DEPTH[0] + 4 and abs(x - cx) < side * 0.6 and abs(y - cy) < side * 0.6 and rng.uniform() < 0.85:
+            continue
+        if rng.uniform() < 0.25:
+            s = rng.uniform(0.8, 2.0)
+            rows.append((x, y, z, s, s * rng.uniform(0.7, 1), dust_colors[rng.integers(3)] * rng.uniform(0.6, 1),
+                         rng.uniform(0.5, 0.9)))
         else:
-            aspect = rng.uniform(0.35, 0.9)
-            theta = rng.normal(0, 0.25)
-        splats.append((size, y0, x0, aspect, theta))
-    splats.sort(key=lambda s: -s[0])
+            s = float(np.exp(rng.uniform(np.log(5), np.log(34))))
+            rows.append((x, y, z, s, s * rng.uniform(0.2, 0.9), palette[rng.integers(len(palette))]
+                         * rng.uniform(0.35, 0.8), rng.uniform(0.15, 0.5)))
+    x, y, z, major, minor, color, alpha = (np.array(v) for v in zip(*rows))
+    q = rng.normal(size=(count, 4))
+    sizes = np.stack([major, minor, minor * rng.uniform(0.3, 1, count)], 1)
+    return {"x": x, "y": y, "z": z, "size": sizes, "q": q / np.linalg.norm(q, axis=1, keepdims=True),
+            "rgb": color, "alpha": alpha, "tile": np.full(count, 255)}
 
-    small = Image.fromarray((scene * 255).astype(np.uint8)).resize((w // 10, h // 10), Image.BILINEAR)
-    out = np.asarray(small.resize((w, h), Image.BICUBIC)).astype(float) / 255 * 0.8
-    for size, y0, x0, aspect, theta in splats:
-        r = int(3 * size) + 1
-        ya, yb, xa, xb = max(0, y0 - r), min(h, y0 + r + 1), max(0, x0 - r), min(w, x0 + r + 1)
+
+def quantize(splats):
+    """The splats as they are stored, and as static/js/hero.js reads them back."""
+    def scale(v, key):
+        lo, hi = SPAN[key]
+        return np.round(np.clip((v - lo) / (hi - lo), 0, 1) * 65535) / 65535 * (hi - lo) + lo
+    x, y, z = (scale(splats[k], k) for k in ("x", "y", "z"))
+    lo, hi = SPAN["size"]
+    size = np.exp(np.round(np.clip((np.log(splats["size"]) - lo) / (hi - lo), 0, 1) * 255) / 255 * (hi - lo) + lo)
+    q = np.round(np.clip(splats["q"], -1, 1) * 127) / 127
+    color = np.round(np.clip(splats["rgb"], 0, 1) * 255) / 255
+    alpha = np.round(np.clip(splats["alpha"], 0, 1) * 255) / 255
+    return {"x": x, "y": y, "z": z, "size": size, "q": q, "rgb": color, "alpha": alpha, "tile": splats["tile"]}
+
+
+def render(splats, w=REF_W, h=REF_H):
+    """Draw the splats on navy, far to near, as static/js/hero.js draws them
+    with the camera at rest: each 3D Gaussian projected to a 2D one."""
+    out = np.tile(rgb(NAVY), (h, w, 1))
+    order = np.argsort(-splats["z"], kind="stable")
+    rot = rotation(splats["q"])
+    for i in order:
+        x, y, z = splats["x"][i], splats["y"][i], splats["z"][i]
+        world = np.diag((splats["size"][i] * z / FOCAL) ** 2)
+        sigma3 = rot[i] @ world @ rot[i].T
+        wx, wy = (x - REF_W / 2) * z / FOCAL, (y - REF_H / 2) * z / FOCAL
+        jac = np.array([[FOCAL / z, 0, -FOCAL * wx / z ** 2], [0, FOCAL / z, -FOCAL * wy / z ** 2]])
+        sigma = jac @ sigma3 @ jac.T + DILATION * np.eye(2)
+        reach = 3 * np.sqrt(np.max(np.linalg.eigvalsh(sigma)))
+        xa, xb = max(0, int(x - reach)), min(w, int(x + reach) + 1)
+        ya, yb = max(0, int(y - reach)), min(h, int(y + reach) + 1)
+        if xa >= xb or ya >= yb:
+            continue
         yy, xx = np.mgrid[ya:yb, xa:xb]
-        dy, dx = yy - y0, xx - x0
-        c, s = np.cos(theta), np.sin(theta)
-        q = ((c * dx + s * dy) / size) ** 2 + ((-s * dx + c * dy) / (size * aspect)) ** 2
-        alpha = (np.exp(-0.9 * q) * (q < 6.0) * rng.uniform(0.75, 0.98))[..., None]
-        color = scene[y0, x0] * rng.uniform(0.94, 1.06)
-        out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - alpha) + color * alpha
+        dx, dy = xx + 0.5 - x, yy + 0.5 - y
+        inv = np.linalg.inv(sigma)
+        power = inv[0, 0] * dx * dx + 2 * inv[0, 1] * dx * dy + inv[1, 1] * dy * dy
+        weight = (np.minimum(0.99, splats["alpha"][i] * np.exp(-0.5 * power)) * (power < 9))[..., None]
+        out[ya:yb, xa:xb] = out[ya:yb, xa:xb] * (1 - weight) + splats["rgb"][i] * weight
     return np.clip(out, 0, 1)
 
 
-def palette_of(img, rng, count=14):
-    """A small palette of the colors of a picture, from a few rounds of k-means."""
-    pixels = img[::8, ::8].reshape(-1, 3)
-    centers = pixels[rng.choice(len(pixels), count, replace=False)].copy()
-    for _ in range(12):
-        labels = ((pixels[:, None, :] - centers[None]) ** 2).sum(-1).argmin(1)
-        for k in range(count):
-            members = pixels[labels == k]
-            if len(members):
-                centers[k] = members.mean(0)
-    return centers
+def write_splats(path, splats):
+    """Write what static/js/hero.js needs, compressed with gzip: the length of
+    a JSON header, the header, then per splat its position (three 16-bit
+    integers over the ranges of SPAN), its three sizes (bytes, logarithmic),
+    its quaternion (signed bytes), its color and opacity (bytes) and its
+    tile of the logo (255 for the drifting field)."""
+    def unit(v, key):
+        lo, hi = SPAN[key]
+        return np.round(np.clip((v - lo) / (hi - lo), 0, 1) * 65535).astype("<u2")
+    lo, hi = SPAN["size"]
+    head = {"count": len(splats["x"]), "frame": [REF_W, REF_H], "focal": FOCAL, "logo": list(LOGO),
+            "logoDepth": LOGO_DEPTH[0], "span": {k: [round(float(a), 6), round(float(b), 6)] for k, (a, b) in SPAN.items()},
+            "dilation": DILATION}
+    text = json.dumps(head, separators=(",", ":")).encode("utf-8")
+    text += b" " * (-len(text) % 4)
+    columns = [
+        np.stack([unit(splats[k], k) for k in ("x", "y", "z")], 1).tobytes(),
+        np.round(np.clip((np.log(splats["size"]) - lo) / (hi - lo), 0, 1) * 255).astype(np.uint8).tobytes(),
+        np.round(np.clip(splats["q"], -1, 1) * 127).astype(np.int8).tobytes(),
+        np.round(np.clip(np.concatenate([splats["rgb"], splats["alpha"][:, None]], 1), 0, 1) * 255)
+        .astype(np.uint8).tobytes(),
+        splats["tile"].astype(np.uint8).tobytes(),
+    ]
+    data = np.array([len(text)], "<u4").tobytes() + text
+    for column in columns:
+        data += column + bytes(-len(column) % 4)
+    path.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
+    print(f"wrote static/img/{path.name} ({head['count']} splats, {path.stat().st_size / 1024:.0f} kB)")
 
 
-def code_blocks(img, rng, start=0.8):
-    """Code the right part as block means, with blocks that grow towards the
-    edge and a ragged front, as in a progressive decoder. The coarse blocks
-    take the nearest color of a small palette."""
-    h, w, _ = img.shape
-    out = img.copy()
-    palette = palette_of(img, rng)
-    unit = w / 1200 * 8
-    zones = [(0.0, 0.875, 1), (0.875, 0.93, 2), (0.93, 1.0, 4)]
-    gap = max(1, round(unit / 8))
-    for u0, u1, mult in zones:
-        size = int(unit * mult)
-        for y in range(0, h, size):
-            front = start + rng.uniform(-0.012, 0.012) + 0.01 * np.sin(y / h * 9)
-            for x in range(0, w, size):
-                u = (x + size / 2) / w
-                if not (u0 <= u < u1) or u < front:
-                    continue
-                mean = img[y:y + size, x:x + size].reshape(-1, 3).mean(0)
-                if mult > 1:
-                    mean = palette[((palette - mean) ** 2).sum(1).argmin()]
-                out[y:y + size, x:x + size] = mean
-                if mult > 1:
-                    out[y + size - gap:y + size, x:x + size] = mean * 0.7
-                    out[y:y + size, x + size - gap:x + size] = mean * 0.7
-    return out
-
-
-def draw_bits(im, scene, rng, start=0.965):
-    """Write the right edge as a column of bits, colored after the picture."""
-    w, h = im.size
-    size = round(w / 1200 * 11)
-    mono = font(["DejaVuSansMono-Bold.ttf", "DejaVuSansMono.ttf"], size)
-    draw = ImageDraw.Draw(im)
-    cell_w, cell_h = round(size * 0.75), round(size * 1.25)
-    x0 = int(start * w)
-    draw.rectangle([x0, 0, w, h], fill=NAVY)
-    for y in range(cell_h // 4, h - cell_h // 2, cell_h):
-        for x in range(x0 + cell_w // 3, w - cell_w // 2, cell_w):
-            color = scene[min(h - 1, y + cell_h // 2), min(w - 1, x)]
-            color = np.clip(color * 1.35 + 0.08, 0, 1)
-            draw.text((x, y), "01"[rng.integers(2)], font=mono,
-                      fill=tuple(int(c * 255) for c in color))
-
-
-def draw_detector(im, box, label):
-    """Corner brackets around the summit with a detector label, as a vision model would draw them."""
-    w, _ = im.size
-    k = w / 1200
-    layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    x0, y0, x1, y1 = (round(c) for c in box)
-    arm, width = round(18 * k), max(2, round(2 * k))
-    white = (255, 255, 255, 225)
-    for cx, cy, dx, dy in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
-        draw.line([(cx, cy + dy * arm), (cx, cy), (cx + dx * arm, cy)], fill=white, width=width, joint="curve")
-    text_font = font(["DejaVuSansMono-Bold.ttf", "DejaVuSansMono.ttf"], round(12 * k))
-    left, top, right, bottom = draw.textbbox((0, 0), label, font=text_font)
-    pad = round(5 * k)
-    tag = [x0, y0 - (bottom - top) - 2 * pad - round(4 * k), x0 + (right - left) + 2 * pad, y0 - round(4 * k)]
-    draw.rounded_rectangle(tag, radius=round(3 * k), fill=(255, 255, 255, 225))
-    draw.text((tag[0] + pad, tag[1] + pad - top), label, font=text_font, fill=NAVY)
-    im.alpha_composite(layer)
-
-
-def hero(year, width=2400, count=52000):
+def hero(year):
     rng = np.random.default_rng(year)
-    h = width // 2
-    scene = scenery(width, h, rng)
-    picture = code_blocks(splat(scene, count, rng), rng)
-    im = Image.fromarray((picture * 255).astype(np.uint8)).convert("RGBA")
-    draw_bits(im, picture, rng)
-    k = width / 1200
-    draw_detector(im, (0.64 * width - 90 * k, 0.17 * h - 20 * k, 0.64 * width + 90 * k, 0.17 * h + 80 * k),
-                  "mountain 0.98")
-    im = im.convert("RGB")
+    logo, field = logo_splats(rng), ambient_splats(rng)
+    splats = quantize({k: np.concatenate([field[k], logo[k]]) for k in logo})
+    im = Image.fromarray(np.round(render(splats) * 255).astype(np.uint8))
     folder = STATIC / "img"
     folder.mkdir(parents=True, exist_ok=True)
-    im.save(folder / f"hero-{year}-2400.webp", quality=74, method=6)
+    im.save(folder / f"hero-{year}-2400.webp", quality=80, method=6)
     small = im.resize((1200, 600), Image.LANCZOS)
-    small.save(folder / f"hero-{year}-1200.webp", quality=78, method=6)
-    small.save(folder / f"hero-{year}-1200.jpg", quality=80, optimize=True, progressive=True)
+    small.save(folder / f"hero-{year}-1200.webp", quality=82, method=6)
+    small.save(folder / f"hero-{year}-1200.jpg", quality=84, optimize=True, progressive=True)
     for name in (f"hero-{year}-2400.webp", f"hero-{year}-1200.webp", f"hero-{year}-1200.jpg"):
         print(f"wrote static/img/{name} ({(folder / name).stat().st_size / 1024:.0f} kB)")
+    write_splats(folder / f"hero-{year}-splats.bin", splats)
     return im
 
 

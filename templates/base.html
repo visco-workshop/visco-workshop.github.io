@@ -51,6 +51,7 @@
 {% if site.goatcounter %}
 <script data-goatcounter="{{ site.goatcounter }}" async src="{{ url('js/count.js') }}"></script>
 {% endif %}
+{% block head %}{% endblock %}
 </head>
 <body>
 <a class="skip-link" href="#main">{{ t.skip }}</a>

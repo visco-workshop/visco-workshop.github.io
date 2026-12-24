@@ -1,12 +1,28 @@
 {% extends "base.html" %}
 {% import "macros.html" as m with context %}
+{% block head %}
+{% if hero and hero.splats %}
+{# Hides the still hero image while static/js/hero.js loads, for 2.5 seconds
+   at most; the script then shows the animated version or the still image. #}
+<script>
+if (matchMedia("(prefers-reduced-motion: no-preference)").matches && window.WebGL2RenderingContext
+    && window.DecompressionStream && !(navigator.connection && navigator.connection.saveData)) {
+  document.documentElement.classList.add("hero-wait");
+  setTimeout(function () { document.documentElement.classList.remove("hero-wait"); }, 2500);
+}
+</script>
+<script src="{{ url('js/hero.js') }}" defer></script>
+{% endif %}
+{% endblock %}
 {% block main %}
 <section class="hero">
 {% if hero %}
-  <picture class="hero-art">
-    <source type="image/webp" srcset="{{ url(hero.webp) }} 1200w, {{ url(hero.webp2x) }} 2400w" sizes="100vw">
-    <img src="{{ url(hero.jpg) }}" alt="" width="1200" height="600" fetchpriority="high" decoding="async">
-  </picture>
+  <div class="hero-art"{% if hero.splats %} data-splats="{{ url(hero.splats) }}"{% endif %}>
+    <picture>
+      <source type="image/webp" srcset="{{ url(hero.webp) }} 1200w, {{ url(hero.webp2x) }} 2400w" sizes="100vw">
+      <img src="{{ url(hero.jpg) }}" alt="" width="1200" height="600" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
 {% endif %}
   <div class="wrap hero-inner">
     <p class="eyebrow">{{ ed.conference.name }} Workshop, {{ ed.conference.city }}</p>

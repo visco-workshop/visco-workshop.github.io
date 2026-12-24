@@ -117,7 +117,24 @@ li + li { margin-top: 0.3rem; }
   background: var(--navy); color: var(--on-dark);
 }
 .hero-art { position: absolute; inset: 0; z-index: -2; }
+.hero-art picture { display: block; height: 100%; }
 .hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 100% 40%; }
+/* The live version of the image, drawn by static/js/hero.js over the still one */
+.hero-wait .hero-art img { visibility: hidden; }
+.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.hero-canvas.is-fading { transition: opacity 0.6s ease; }
+.hero-canvas.is-on { opacity: 1; }
+.hero-toggle {
+  position: absolute; right: 1rem; bottom: 1rem; z-index: 1;
+  display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%;
+  background: rgba(10, 20, 48, 0.6); color: #fff; cursor: pointer;
+}
+.hero-toggle:hover { border-color: rgba(255, 255, 255, 0.7); background: rgba(10, 20, 48, 0.85); }
+.hero-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.hero-toggle svg { width: 0.85rem; height: 0.85rem; fill: currentColor; }
+.hero-toggle .play, .hero-toggle.is-paused .pause { display: none; }
+.hero-toggle.is-paused .play { display: inline; }
 .hero::before {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
@@ -401,7 +418,8 @@ th { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-trans
   .header-inner { flex-direction: column; align-items: flex-start; }
   .site-nav ul { gap: 0.1rem 1rem; }
   .hero-art { bottom: auto; height: 56vw; }
-  .hero-art img { object-position: 100% 0; }
+  .hero-art img { object-position: 100% 0%; }
+  .hero-toggle { top: calc(56vw - 3rem); bottom: auto; }
   .hero::before {
     background: linear-gradient(180deg, rgba(10, 20, 48, 0) 0, rgba(10, 20, 48, 0.15) 30vw, var(--navy) 56vw);
   }
@@ -430,7 +448,7 @@ th { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.08em; text-trans
 }
 
 @media print {
-  .site-nav, .actions, .hero-art, .skip-link, .cta-band { display: none; }
+  .site-nav, .actions, .hero-art, .hero-toggle, .skip-link, .cta-band { display: none; }
   .site-header, .hero, .page-head, .news-strip, .stat-card, .site-footer { background: none; color: #000; }
   .hero::before, .page-head::before { content: none; }
   .hero h1, .page-head h1, .wordmark, .hero-sub, .brand { color: #000; }

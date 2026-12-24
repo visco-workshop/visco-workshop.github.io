@@ -487,7 +487,8 @@ def page_context(site, editions, page, pages, resources, reading, prefix):
     return {
         "site": site, "ed": ed, "editions": editions, "page": page, "pages": pages,
         "nav": nav, "url": url, "inline": make_inline(url), "image": image,
-        "hero": {"jpg": f"{hero}-1200.jpg", "webp": f"{hero}-1200.webp", "webp2x": f"{hero}-2400.webp"}
+        "hero": {"jpg": f"{hero}-1200.jpg", "webp": f"{hero}-1200.webp", "webp2x": f"{hero}-2400.webp",
+                 "splats": f"{hero}-splats.bin" if (ROOT / "static" / f"{hero}-splats.bin").exists() else None}
         if (ROOT / "static" / f"{hero}-1200.jpg").exists() else None,
         "resources": resources, "reading": reading, "t": UI[page["lang"]],
         "logo_svg": Markup(logo_svg()),

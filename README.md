@@ -141,7 +141,8 @@ What the organizers can do beyond the site itself:
 ## Readers in mainland China
 
 The pages load nothing from other hosts (the build enforces it), use the
-fonts already on the reader's device, and need no JavaScript. github.com is
+fonts already on the reader's device, and work without JavaScript (one small
+script of the site animates the hero of the home page). github.com is
 partly disrupted in China and github.io addresses are often slow there; an own
 domain avoids the DNS interference that targets github.io. To test, load the
 site without a VPN, on a campus network and on mobile data, and run a test
@@ -189,6 +190,14 @@ The hero image, the social card (`static/img/og-2027.jpg`) and the icons are
 drawn by `tools/make_images.py`, which needs numpy, Pillow and the Inter and
 DejaVu Sans Mono fonts; it takes a few minutes. The site does not need it to
 build, since the images are kept in the repository.
+
+On the home page, `static/js/hero.js` draws the hero live with WebGL 2 from
+the 3D Gaussian splats in `static/img/hero-2027-splats.bin` (about 95 kB,
+written by the same script): a field of Gaussians drifts while the camera
+orbits, and every 24 seconds the Gaussians of the logo gather into it, tile
+after tile, and scatter again. A button pauses it. Readers who ask for
+reduced motion or save data, and browsers without WebGL 2, see the still
+image.
 
 ## Next edition
 
